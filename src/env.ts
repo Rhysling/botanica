@@ -10,5 +10,13 @@ export const variables = defineEnvVars({
 	PICS_DIR: {
 		description: 'Folder holding plant pictures. Default $DATA_DIR/plantpics',
 		schema: (v) => v || undefined
+	},
+	SITE_URL: {
+		description: 'Public origin used in canonical links, the sitemap and social tags. Default https://botanicaplants.com',
+		schema: (v) => (v || 'https://botanicaplants.com').replace(/\/+$/, '')
+	},
+	STORE_ENABLED: {
+		description: 'Set to "true" to turn on the online shopping list. Default off.',
+		schema: (v) => v === 'true'
 	}
 });

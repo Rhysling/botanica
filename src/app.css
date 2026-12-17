@@ -1,0 +1,148 @@
+/* Global styles. Ported from legacy/src/styles (Sass) to plain CSS.
+   Breakpoint: 560px, written directly in each media query. */
+
+:root {
+	--main-color: rgb(70, 69, 5); /* olive green */
+	--second-color: rgb(50, 67, 115); /* blue */
+	--text-color: #333;
+	--text-reverse-color: #eee;
+	--text-disabled: #999;
+	--detail-color: #8b4513; /* plant habit / location text */
+
+	--nav-bg-color: #d0d1cd;
+	--nav-drop-bg-color: #eff0eb;
+	--beige-light: #d0d1cd;
+	--beige-lighter: #eff0eb;
+
+	--error-primary: #ff0033;
+	--error-secondary: rgb(255, 212, 209);
+
+	--link-color: rgb(0, 100, 200);
+	--link-hover: oklch(from var(--link-color) calc(l * 0.85) c h);
+
+	--title-font: 'Arrus-BT-Bold', 'Times New Roman', Times, serif;
+}
+
+@font-face {
+	font-family: 'Arrus-BT-Bold';
+	src: url('/assets/webfonts/Arrus-BT-Bold_4573.ttf') format('truetype');
+	font-display: swap;
+}
+
+html,
+body {
+	position: relative;
+	width: 100%;
+	min-height: 100%;
+	font-size: 16px;
+	box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: inherit;
+}
+
+* {
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	color: var(--text-color);
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+}
+
+a,
+a:visited {
+	color: var(--link-color);
+	text-decoration: none;
+}
+
+a:hover {
+	color: var(--link-hover);
+	text-decoration: underline;
+}
+
+label {
+	display: block;
+}
+
+input,
+button,
+select,
+textarea {
+	font-family: inherit;
+	font-size: inherit;
+	padding: 0.4em;
+	margin: 0 0 0.5em 0;
+	border: 1px solid #ccc;
+	border-radius: 2px;
+}
+
+input:disabled {
+	color: var(--text-disabled);
+}
+
+/* Buttons */
+
+button {
+	color: var(--text-color);
+	background-color: #f4f4f4;
+	outline: none;
+	border-radius: 5px;
+
+	&:disabled {
+		color: #999;
+	}
+
+	&:focus {
+		border: 1px solid var(--second-color);
+	}
+
+	&:not(:disabled):active {
+		background-color: #ddd;
+	}
+
+	&:not(:disabled):hover {
+		border-color: #666;
+		background-color: var(--second-color);
+		color: var(--text-reverse-color);
+		cursor: pointer;
+	}
+
+	&.primary {
+		color: var(--text-reverse-color);
+		background-color: oklch(from var(--main-color) calc(l * 1.05) c h);
+
+		&:disabled {
+			color: #999;
+			background-color: #f4f4f4;
+		}
+
+		&:not(:disabled):hover,
+		&:not(:disabled):active {
+			background-color: oklch(from var(--main-color) calc(l * 0.9) c h);
+		}
+
+		&:focus {
+			border: 1px solid var(--text-reverse-color);
+		}
+	}
+
+	&.secondary {
+		color: oklch(from var(--text-color) calc(l * 1.1) c h);
+		background-color: #f4f4f4;
+	}
+}
+
+/* Text shown only to screen readers. */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

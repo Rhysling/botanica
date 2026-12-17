@@ -1,9 +1,29 @@
-import { getDb } from '#lib/server/db/index.ts';
+import { featuredPlant } from '#lib/server/plants.ts';
+import { nextEvent } from '#lib/server/calendar.ts';
 import type { PageServerLoad } from './$types';
 
-// Placeholder until phase 3: proves the app can read the database.
+// The Analog magazine story announcement shows until this date.
+const ANALOG_UNTIL = '2027-05-30';
+
 export const load: PageServerLoad = () => {
-	const db = getDb();
-	const listed = db.prepare('SELECT count(*) FROM vwListedPlants').pluck().get() as number;
-	return { listed };
+	const nextSale = nextEvent();
+	const today = new Date().toISOString().slice(0, 10);
+
+	// 'first': announcement leads the right column; 'second': it follows the next sale.
+	const announcement: 'first' | 'second' | 'none' =
+		today > ANALOG_UNTIL ? 'none' : nextSale ? 'second' : 'first';
+
+	// The season the "no events" message refers to: four months from now.
+	const d = new Date();
+	d.setMonth(d.getMonth() + 4);
+
+	return {
+		docTitle: 'Botanica',
+		description:
+			'Botanica: a Seattle specialty nursery featuring rare, choice, and unusual perennials, as well as many old favorites.',
+		featured: featuredPlant(),
+		nextSale,
+		announcement,
+		nextYear: d.getFullYear()
+	};
 };

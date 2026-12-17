@@ -2,6 +2,11 @@ import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
+// Build stamp shown in the footer, e.g. 20261217-142530 (same format as the old app).
+const d = new Date();
+const two = (n: number) => String(n).padStart(2, '0');
+const buildStamp = `${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`;
+
 export default defineConfig({
 	plugins: [
 		sveltekit({
@@ -10,7 +15,8 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			version: { name: buildStamp }
 		})
 	],
 	server: {

@@ -34,7 +34,7 @@ Work happens on the `migration` branch of this repo.
 ### URLs
 - Plant pages: **`/plants/{slug}`** using the existing unique `Plants.Slug` (e.g. `verbena-bonariensis-2`). Slugs are set once on first save and are not changed on rename.
 - Only listed, non-deleted plants are served publicly; anything else returns 404.
-- Old `/plant?id=123` links → **301** to `/plants/{slug}`, **for listed plants only** (otherwise 404), so the redirect can't be used to enumerate.
+- Old permalinks `/plant/{slug}` → **301** to `/plants/{slug}`, **for listed plants only** (otherwise 404), so the redirect can't be used to enumerate. (The old app already used slugs; there were no `?id=` links.) `/plant` → `/plants`.
 - Pages rendered on the server, with per-plant title, description and social-preview image, plus `sitemap.xml`. Existing `robots.txt` and `noai` / `tdm-reservation` rules kept.
 
 ### Auth
@@ -91,6 +91,20 @@ Work happens on the `migration` branch of this repo.
 - Timestamps: `TEXT 'YYYY-MM-DD HH:MM:SS'`, Pacific time (`src/lib/server/time.ts`); fractional seconds dropped on import.
 - `scripts/import-legacy-db.ts` (`npm run db:import`): builds `data/botanica.db` from a legacy `.db`, checks duplicates first, verifies row counts and integrity, and with `--pics` lists missing picture files. Tested on the dev copy of production: all 13 tables matched, all views matched the fixed back-end views, 1,735/1,735 pictures present.
 - `/healthz` for Fly health checks. Placeholder home page reads the database.
+
+### Phase 3 — public pages (done, 2026-12-17)
+
+- Pages: `/` (home), `/plants`, `/plants/{slug}`, `/calendar`, `/links`, `/about`, `/contact`; layout with header, sticky (headroom) nav with dropdown and mobile menu, footer with build stamp. All rendered on the server; styles ported from Sass to plain CSS (`src/app.css` + component styles).
+- `/plants` filter and page live in the URL (`?q=&nwn=1&avail=1&page=2`): filtering runs on the server, 25 per page, works without JavaScript, and Back/bookmarks work. Same matching rules as before (genus/species start, family/description contain).
+- Plant pictures served by `/plantpics/{file}` from `PICS_DIR` with a one-year immutable cache; strict filename check. Placeholder moved to `static/assets/img/no-pic.jpg`.
+- SEO: per-page titles and descriptions, canonical links, Open Graph tags on plant pages, `/sitemap.xml` (listed plants with last-update dates), `Sitemap:` line in `robots.txt`.
+- `www.` host → bare domain 301 in `hooks.server.ts` (only for `www.` + the `SITE_URL` host); basic security headers.
+- Calendar descriptions sanitized on the server (`sanitize-html`); links open in a new tab with `rel="noopener noreferrer"`.
+- New env vars: `SITE_URL` (default `https://botanicaplants.com`), `STORE_ENABLED` (default off; shows the home-page "Shop Online" card).
+- Fixed from the old app: the picture viewer's right arrow went backwards; the viewer could open on a stale picture index. The viewer is now a native `<dialog>`.
+- Small changes: plant names in the list link to the plant page; the plant page also shows availability and a "See all plants" link; Permalinks open in the same tab (list state is in the URL now); phone number is a `tel:` link.
+- SvelteKit 3 notes: `Handle` is imported from `@sveltejs/kit/hooks`; `redirect()` to another origin needs `{ external: [...] }`.
+- Not yet: user bar (sign-in, shopping-list summary) — phase 4.
 
 ### Local setup
 
