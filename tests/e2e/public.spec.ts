@@ -100,7 +100,8 @@ test('sitemap lists plant pages on the primary host', async ({ request }) => {
 	expect(await res.text()).toMatch(/<loc>https:\/\/botanicaplants\.com\/plants\/[a-z0-9-]+<\/loc>/);
 });
 
-test('hosts other than botanicaplants.com are not indexed', async ({ request }) => {
+test('only botanicaplants.com is indexed', async ({ request, baseURL }) => {
 	const res = await request.get('/');
-	expect(res.headers()['x-robots-tag']).toContain('noindex');
+	if (new URL(baseURL!).host === 'botanicaplants.com') expect(res.headers()['x-robots-tag']).toBeUndefined();
+	else expect(res.headers()['x-robots-tag']).toContain('noindex');
 });

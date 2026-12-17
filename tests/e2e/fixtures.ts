@@ -21,10 +21,15 @@ export const test = base.extend<{ pageErrors: void }>({
 	pageErrors: [
 		async ({ page }, use) => {
 			const errors: string[] = [];
+			// Cloudflare adds its Web Analytics beacon on botanicaplants.com; tracker blockers stop
+			// it. Not part of the app, so its load errors are ignored.
+			const thirdParty = /^https:\/\/static\.cloudflareinsights\.com\//;
 			page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 			page.on('console', (m) => {
 				// A 404 page load is expected where a test asks for one.
-				if (m.type() === 'error' && !/status of 404/.test(m.text())) errors.push(`console: ${m.text()}`);
+				if (m.type() !== 'error' || /status of 404/.test(m.text())) return;
+				if (thirdParty.test(m.location().url) || thirdParty.test(m.text())) return;
+				errors.push(`console: ${m.text()}`);
 			});
 			await use();
 			expect(errors, 'browser errors').toEqual([]);

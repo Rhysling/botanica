@@ -163,6 +163,27 @@ The production site is suspended, so "side by side" means the old .NET API and o
 - **Screenshots**, old SPA vs new app on the same data, 22 pairs (public pages at desktop and phone width, all admin pages): nearly identical. Seen so far: the new plant page adds availability, a "See all plants" link and highlights Plants in the menu; the next-sale title on the home page is dark grey instead of olive; admin lists wrap a little tighter.
 - Still to do: the owner reviews the screenshots and tries botanica.fly.dev (sign in after setting a password; the reset email now that Mailgun is set).
 
+### Phase 8 — cutover (done, 2026-12-17)
+
+The production data is already on Fly (phase 6), and the old site has been suspended since then, so no second copy is needed. Cutover is the domain.
+
+- Fly certificates for `botanicaplants.com` and `www.botanicaplants.com`: issued (Let's Encrypt, renewed by Fly; keep the validation records).
+- Cloudflare (owner), in this order:
+  1. Validation records, **DNS only (grey cloud)**:
+     - `CNAME _acme-challenge` → `botanicaplants.com.wknd8le.flydns.net`
+     - `CNAME _acme-challenge.www` → `www.botanicaplants.com.wknd8le.flydns.net`
+     - `TXT _fly-ownership` → `app-wknd8le`
+     - `TXT _fly-ownership.www` → `app-wknd8le`
+  2. Wait until `fly certs check botanicaplants.com -a botanica` (and `www.`) shows the certificate issued.
+  3. Remove any Cloudflare redirect rule or page rule between `www` and the bare domain: the app now sends `www` to the bare domain, and a rule going the other way would loop.
+  4. SSL/TLS mode **Full (strict)**.
+  5. Replace the old records for `@` and `www` with, **proxied (orange cloud)**: `A` → `66.241.125.101` and `AAAA` → `2a09:8280:1::25a:d57d:0`, for both names.
+- DNS switched by the owner the same day. Checked through Cloudflare: both names over https; `www` and `http://` give 301 to `https://botanicaplants.com/...` (path and query kept); no `X-Robots-Tag` and robots `index, follow` on the bare domain; sitemap (124 URLs), plant pages, pictures, logo, old `/plant/...` and old admin URLs; same-site form posts accepted, cross-site refused (403). Public Playwright tests: 25/25 on `https://botanicaplants.com` and on `botanica.fly.dev`. Fly logs clean, Litestream replicating.
+- Cloudflare adds two things to pages: email obfuscation (mailto links still work, checked after client-side navigation too) and the Web Analytics beacon. The tests ignore the beacon's load errors, since tracker-blocking DNS stops it.
+- Note: behind Cloudflare, the client address the sign-in rate limit uses (`fly-client-ip`) is Cloudflare's edge, not the visitor. Harmless in practice (key is address + email). Switching to `CF-Connecting-IP` would be spoofable through `botanica.fly.dev`, so it is left as is.
+- Rollback: point the `@` and `www` records back at the old Azure host. Keep the Azure app stopped (not deleted) until phase 9.
+- Still to do by the owner: set an admin password (reset email) and sign in on botanicaplants.com.
+
 ### Local setup
 
 ```bash
