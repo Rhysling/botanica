@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+> **Migration in progress (`migration` branch).** The app is being rebuilt on SvelteKit 3 — see [MIGRATION.md](MIGRATION.md) for the plan, decisions and current state. On this branch the old SPA lives in `legacy/` (reference only; deleted before merge) and the sections below describe that old app. This file is rewritten in phase 9.
+
 ## Commands
 
 ```bash

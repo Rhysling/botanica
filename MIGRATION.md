@@ -80,8 +80,30 @@ Work happens on the `migration` branch of this repo.
 8. **Cutover:** stop the Azure app, final FTP copy of `.db` and images, migrate, verify, switch DNS.
 9. **Docs:** update `CLAUDE.md`/`README.md`; delete `legacy/`; archive the back-end repo.
 
+## Progress
+
+### Phase 2 — scaffold and data (done, 2026-12-17)
+
+- SvelteKit 3.5 scaffold (`sv create`, minimal, TypeScript, `adapter-node`). Old SPA moved to `legacy/`; public assets moved to `static/`.
+- SvelteKit 3 differences from 2.x to remember: config lives in `vite.config.ts` (no `svelte.config.js`); `$app/environment` is now `$app/env`; environment variables are declared in `src/env.ts` with `defineEnvVars` and imported from `$app/env/private`; the scaffold imports `src/lib` as `#lib` (via `package.json` "imports").
+- Database code in `src/lib/server/db/`: `index.ts` (single connection, WAL, opens and migrates on first use), `migrate.ts` (`PRAGMA user_version`), `migrations/NNN_*.ts` (SQL as strings, so both the app and Node scripts can load them).
+- Schema `001_initial`: all legacy tables; `COLLATE NOCASE` on emails, names, slugs, flags; unique `Users.Email` and `Plants.Slug`; `Plants` uses `AUTOINCREMENT`; new `Users.PasswordHash`, `Sessions`, `PasswordResets`; views fixed for SQLite, with the price-text logic in one view, `vwPlantPriceText`. `vwWishListEmail`/`vwWishListEmailItems` were dropped (simple joins; the app queries directly). `vwWishListFlat` now joins `Plants` on the wish-list item, so items whose price row was removed still appear (the old join dropped them).
+- Timestamps: `TEXT 'YYYY-MM-DD HH:MM:SS'`, Pacific time (`src/lib/server/time.ts`); fractional seconds dropped on import.
+- `scripts/import-legacy-db.ts` (`npm run db:import`): builds `data/botanica.db` from a legacy `.db`, checks duplicates first, verifies row counts and integrity, and with `--pics` lists missing picture files. Tested on the dev copy of production: all 13 tables matched, all views matched the fixed back-end views, 1,735/1,735 pictures present.
+- `/healthz` for Fly health checks. Placeholder home page reads the database.
+
+### Local setup
+
+```bash
+npm install
+cp .env.example .env     # DATA_DIR=./data, PICS_DIR=./public/plantpics
+npm run db:import -- ../BotanicaStoreBack/BotanicaStoreBack/Db/BotanicaDevSqlite.db --pics public/plantpics
+npm run dev              # http://localhost:5050
+```
+
 ## Open items
 
 - Confirm which back-end build is in production and check data consistency.
 - Apply `fix-views-2026-12-17.sql` to the production database.
 - Merge the back end's `SQLite` branch (now including the view fixes) into its `main`, if wanted.
+- Unused legacy tables (`Keys`, `Subscribers` — 783 names/addresses, `ResourceItems`, `ResourceIcons`, `PlantStatusEnum`) are carried over unchanged. Decide whether to keep them.

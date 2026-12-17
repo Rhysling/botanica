@@ -1,12 +1,31 @@
-/node_modules/
-/dist/
-/public/build/
-/public-busted/
+node_modules
 
+# Output
+/.svelte-kit
+/build
+
+# Local data: SQLite database and plant pictures (never committed)
+/data/
 public/plantpics/
+
+# Old build output from the legacy app
+/dist/
+
+# Local-only folders
 tools/
 secrets/
 ts-validation.txt
-
 /.vscode/
+
+# OS
 .DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
