@@ -20,7 +20,8 @@
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"db:import": "node scripts/import-legacy-db.ts",
 		"set-password": "node scripts/set-password.ts",
-		"pics:sync": "node scripts/sync-pics.ts"
+		"pics:sync": "node scripts/sync-pics.ts",
+		"test:e2e": "npm run build && playwright test"
 	},
 	"dependencies": {
 		"@aws-sdk/client-s3": "^3.1193.0",
@@ -29,6 +30,7 @@
 		"sanitize-html": "^2.19.0"
 	},
 	"devDependencies": {
+		"@playwright/test": "^1.66.0",
 		"@sveltejs/adapter-node": "^6.0.7",
 		"@sveltejs/kit": "^3.5.3",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",

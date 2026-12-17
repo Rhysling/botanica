@@ -149,6 +149,20 @@ Work happens on the `migration` branch of this repo.
 - On Fly (2026-12-17): bucket `botanica-backup` (Tigris), volume `data` (3 GB, `sjc`), one machine. The production site was suspended, so the **production data** was loaded now instead of test data: the production database, converted with `db:import` (all 13 tables matched; 1,680 plants, 118 listed; 1,951 pictures referenced, none missing), imported through `/data/IMPORT.db` with `DB_REPLICA_PATH=db-20261217`; 2,048 pictures (1,988 plus 60 in `orphans/`, 1.2 GB) copied to `/data/plantpics` and synced to the bucket. A test restore from the backup passed the integrity check. Cutover needs no second data migration unless production data changes first.
 - Still to do by the owner: `fly secrets set MAILGUN_API_KEY=... -a botanica`; each admin sets a password (`npm run set-password` over `fly ssh console`, or the reset email once Mailgun is set).
 
+### Phase 7 — side-by-side testing (automated checks done; owner review open)
+
+The production site is suspended, so "side by side" means the old .NET API and old SPA run locally on a copy of the production database, next to the new app on the migrated copy.
+
+- **Data comparison** (`scripts/compare-legacy.ts`, deleted with `legacy/` in phase 9): calls each old API endpoint and the new server function that replaces it, and compares every row field by field: listed plants, plant pages, featured plant, calendar (upcoming, next, all), links, admin plants, Color Cards flags, price summaries and matrices, users, shopping lists and items, store availability, pic audit. On production data (with identical test rows added to both copies, so upcoming events, prices and open lists are covered too): **all 19 comparisons match**. A planted difference is reported, so the check is real. How to run it is in the file's header.
+  - Two deliberate differences are allowed for: plant names now sort ignoring case (the old view put "Dierama Pulcherrimum" before "Dierama igneum"), and the old plant-by-slug endpoint returned no availability (its page took it from the list).
+- **Browser tests** (Playwright, `tests/e2e/`, `playwright.config.ts`): 39 tests.
+  - Public (25): home, plant list paging and search, plant page and picture, picture dialog, calendar/links/about/contact, 404s, store off, sitemap, `X-Robots-Tag`, old `/plant/...` and old admin URLs, sign-in redirect, cross-site form post refused.
+  - Admin (14): wrong password, sign-in, edit plant (dialog, save, Escape, required field), prices shown publicly, unlist/relist and admin preview, unlisted plant hidden, calendar add (HTML sanitized, shown on home page), links add/delete, Color Cards download (.docx) and kill flag, picture upload (non-JPEG refused) and delete, pic audit, users filter, sign out, customer kept out of admin.
+  - `npm run test:e2e` builds and runs all of them on a throwaway copy in `.e2e/` (`E2E_SOURCE_DB`, `E2E_SOURCE_PICS` choose the data; default `data/botanica.db`, `public/plantpics`). `BASE_URL=https://botanica.fly.dev npx playwright test` runs the public ones against the deployed site. **All pass locally on production data and against botanica.fly.dev.** New dev dependency `@playwright/test`; `tests/` is type-checked.
+  - A local `node build` needs `ORIGIN=http://localhost:PORT`: without it the Node adapter assumes https and refuses form posts. Not needed on Fly (`PROTOCOL_HEADER`).
+- **Screenshots**, old SPA vs new app on the same data, 22 pairs (public pages at desktop and phone width, all admin pages): nearly identical. Seen so far: the new plant page adds availability, a "See all plants" link and highlights Plants in the menu; the next-sale title on the home page is dark grey instead of olive; admin lists wrap a little tighter.
+- Still to do: the owner reviews the screenshots and tries botanica.fly.dev (sign in after setting a password; the reset email now that Mailgun is set).
+
 ### Local setup
 
 ```bash

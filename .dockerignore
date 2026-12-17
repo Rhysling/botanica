@@ -12,3 +12,7 @@ tools
 !.env.example
 .git
 *.docx
+.e2e
+test-results
+playwright-report
+tests
