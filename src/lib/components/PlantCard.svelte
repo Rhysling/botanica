@@ -1,7 +1,11 @@
 <script lang="ts">
 	import type { ListedPlant } from '#lib/types.ts';
 
-	let { plant, showPics }: { plant: ListedPlant; showPics: (paths: string[]) => void } = $props();
+	let {
+		plant,
+		showPics,
+		listHref = ''
+	}: { plant: ListedPlant; showPics: (paths: string[]) => void; listHref?: string } = $props();
 
 	const name = $derived(`${plant.genus} ${plant.species}`);
 </script>
@@ -25,7 +29,10 @@
 		</div>
 		<div class="permalink"><a href="/plants/{plant.slug}">Permalink</a></div>
 		{#if plant.availability}
-			<div class="availability"><span>Availability:</span> {plant.availability}</div>
+			<div class="availability">
+				<span>Availability:</span>
+				{#if listHref}<a href={listHref} title="Go to Shopping List">{plant.availability}</a>{:else}{plant.availability}{/if}
+			</div>
 		{/if}
 	</div>
 	{#if plant.isNwNative}

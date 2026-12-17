@@ -123,6 +123,20 @@ Work happens on the `migration` branch of this repo.
 - Tested on a copy of the database with the built server: sign-in (wrong password, missing password, cross-origin POST rejected), reset (mismatch, success, reuse refused, old sessions ended), sign-out, admin guard for visitors and customers, and every admin action.
 - Not yet: picture upload/delete ("Edit Pictures"), Pic Audit, Color Cards, the store pages — phase 5.
 
+### Phase 5 — pictures, Color Cards, store (done, 2026-12-17)
+
+- Pictures: "Edit Pictures" in Plant Admin opens `/admin/plants/{id}/pictures` (a page rather than a dialog). Drop a JPEG on a box or click it to choose a file; without JavaScript it is a plain file input. Uploads are saved as sent (size them first, as before), up to 15 MB, and must really be JPEGs. Each upload gets a new key (`yyMMdd-HHmmss`, Pacific), so cached copies never go stale; files are written to a temporary name and renamed.
+- Deleting a picture still only removes it from the plant, as agreed. `/admin/pic-audit` lists orphan files (with a sample) and plants whose listed pictures are missing (linking to their picture page), and "Archive Orphans" moves orphans to `plantpics/orphans/`.
+- Uploads need adapter-node's `BODY_SIZE_LIMIT` raised (default 512K): set `BODY_SIZE_LIMIT=16M` on Fly (phase 6).
+- Color Cards at `/admin/color-cards`: the flag list (plants, last update), Go to List, Make Cards (downloads `ColorCards_{flag}_{yyMMdd-HHmmss}.docx`) and Kill Flag. The document is built with the `docx` package to the old layout: Letter landscape, same margins, two columns, two cards per plant, Times New Roman sizes, the Wingdings glyph, "PicPlaceholder" lines and the © footer. Checked by reading the generated XML; not yet opened in Word.
+- Store (only with `STORE_ENABLED=true`; otherwise `/shopping-list` and its actions are 404 and nothing links to it):
+  - `/shopping-list`: the open list grouped by plant with quantity edit/remove, subtotal, estimated tax and total, "Add a Plant" (choose a plant, then add pot sizes), pot-size picture, and "Send My List". Visitors who are not signed in see a short explanation and a sign-in link.
+  - The user bar shows "Your list has N items" / "Start your shopping list" (signed in) or "Shop online for pickup. Learn more..." (not signed in). On `/plants`, availability links to the list for that plant.
+  - Fixed from the old API: the list and the price are decided on the server (the old endpoints trusted a list id and price from the browser, so anyone signed in could change any list). A list is created when its first item is added, not on every visit. Only listed plants with an available price can be added; quantities are 1–99.
+  - The email is the old template (HTML and text) with values HTML-escaped, the "intersted" typo fixed, and the logo fixed (the old image link was a 404). It goes to the customer, Cc `SHOPPING_LIST_CC` (default Pamela), optional Bcc `SHOPPING_LIST_BCC`, Reply-To Pamela. The list is marked emailed only after Mailgun accepts it.
+  - New env vars: `TAX_RATE` (default 0.1025), `SHOPPING_LIST_CC`, `SHOPPING_LIST_BCC`.
+- Tested with the built server, a copy of the database and a scratch pictures folder: uploads (small, big, replacing, not-a-JPEG refused), delete, audit and archive; Color Cards page, download, unknown flag, visitors refused; the store on and off, add/update/remove, another user's list untouched, a price sent by the browser ignored, the email (text logged; HTML rendered and checked for unfilled fields and escaping).
+
 ### Local setup
 
 ```bash

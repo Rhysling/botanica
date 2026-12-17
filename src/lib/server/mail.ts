@@ -1,6 +1,14 @@
 import { MAILGUN_API_KEY, MAILGUN_BASE_URL, MAILGUN_DOMAIN, MAIL_FROM } from '$app/env/private';
 
-export type Mail = { to: string; subject: string; text: string; html?: string; replyTo?: string };
+export type Mail = {
+	to: string;
+	subject: string;
+	text: string;
+	html?: string;
+	replyTo?: string;
+	cc?: string;
+	bcc?: string;
+};
 
 /**
  * Send an email through Mailgun's HTTP API.
@@ -8,7 +16,8 @@ export type Mail = { to: string; subject: string; text: string; html?: string; r
  */
 export async function sendMail(mail: Mail): Promise<void> {
 	if (!MAILGUN_API_KEY) {
-		console.log(`\n--- Email (not sent: MAILGUN_API_KEY unset) ---\nTo: ${mail.to}\nSubject: ${mail.subject}\n\n${mail.text}\n---\n`);
+		const copies = [mail.cc && `Cc: ${mail.cc}\n`, mail.bcc && `Bcc: ${mail.bcc}\n`].filter(Boolean).join('');
+		console.log(`\n--- Email (not sent: MAILGUN_API_KEY unset) ---\nTo: ${mail.to}\n${copies}Subject: ${mail.subject}\n\n${mail.text}\n---\n`);
 		return;
 	}
 
@@ -17,6 +26,8 @@ export async function sendMail(mail: Mail): Promise<void> {
 	form.set('to', mail.to);
 	form.set('subject', mail.subject);
 	form.set('text', mail.text);
+	if (mail.cc) form.set('cc', mail.cc);
+	if (mail.bcc) form.set('bcc', mail.bcc);
 	if (mail.html) form.set('html', mail.html);
 	if (mail.replyTo) form.set('h:Reply-To', mail.replyTo);
 

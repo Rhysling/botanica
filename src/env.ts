@@ -19,6 +19,22 @@ export const variables = defineEnvVars({
 		description: 'Set to "true" to turn on the online shopping list. Default off.',
 		schema: (v) => v === 'true'
 	},
+	TAX_RATE: {
+		description: 'Sales tax rate for shopping-list estimates, as a fraction. Default 0.1025 (10.25%)',
+		schema: (v) => {
+			const n = v ? Number(v) : 0.1025;
+			if (!Number.isFinite(n) || n < 0 || n >= 1) throw new Error(`TAX_RATE must be a fraction such as 0.1025, not "${v}".`);
+			return n;
+		}
+	},
+	SHOPPING_LIST_CC: {
+		description: 'Who gets a copy of each emailed shopping list. Default "Pamela Harlow <pamela@polson.com>"',
+		schema: (v) => v || 'Pamela Harlow <pamela@polson.com>'
+	},
+	SHOPPING_LIST_BCC: {
+		description: 'Optional blind copy of each emailed shopping list.',
+		schema: (v) => v || undefined
+	},
 	MAILGUN_API_KEY: {
 		description: 'Mailgun API key (secret). When unset, emails are written to the server log instead of sent.',
 		schema: (v) => v || undefined

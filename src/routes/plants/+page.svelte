@@ -3,6 +3,7 @@
 	import Pager from '#lib/components/Pager.svelte';
 	import PlantCard from '#lib/components/PlantCard.svelte';
 	import PicDialog from '#lib/components/PicDialog.svelte';
+	import { page } from '$app/state';
 	import { plantsUrl } from '#lib/plant-query.ts';
 	import type { PageProps } from './$types';
 
@@ -24,7 +25,11 @@
 
 <div id="plant-list">
 	{#each data.plants as p (p.plantId)}
-		<PlantCard plant={p} showPics={(paths) => (bigPics = paths)} />
+		<PlantCard
+			plant={p}
+			showPics={(paths) => (bigPics = paths)}
+			listHref={page.data.storeEnabled && page.data.user ? `/shopping-list?plantId=${p.plantId}` : ''}
+		/>
 	{:else}
 		<p class="none">No plants match. <a href="/plants">Show all plants</a></p>
 	{/each}

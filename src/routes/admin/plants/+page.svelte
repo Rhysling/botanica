@@ -116,6 +116,10 @@
 			<div class="description">
 				{p.bigPicCount || 'No'} big picture{p.bigPicCount === 1 ? '' : 's'}.
 				<i class="fas fa-caret-right" aria-hidden="true"></i>
+				<a href="/admin/plants/{p.plantId}/pictures{data.search ? `?back=${encodeURIComponent(data.search)}` : ''}"
+					>Edit Pictures</a
+				>
+				<i class="fas fa-caret-right" aria-hidden="true"></i>
 				<a href="/plants/{p.slug}" target="_blank">Permalink</a>
 			</div>
 			<div class="extra">Last update: {p.lastUpdateFormatted}. Flag: {p.flag || 'none'}.</div>

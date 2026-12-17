@@ -2,7 +2,11 @@
 	import { page } from '$app/state';
 
 	type BarUser = { fullName: string; email: string; isAdmin: boolean } | null;
-	let { user }: { user: BarUser } = $props();
+	let {
+		user,
+		storeEnabled = false,
+		listCount = 0
+	}: { user: BarUser; storeEnabled?: boolean; listCount?: number } = $props();
 
 	// Return here after signing in (but not to the sign-in pages themselves).
 	const next = $derived(page.url.pathname.startsWith('/signin') ? '' : page.url.pathname + page.url.search);
@@ -10,7 +14,15 @@
 
 <div class="user-bar">
 	<div>
-		<!-- Shopping-list summary goes here when the store is enabled (phase 5). -->
+		{#if storeEnabled}
+			{#if user}
+				<a href="/shopping-list"
+					>{listCount > 0 ? `Your list has ${listCount} item${listCount === 1 ? '' : 's'}` : 'Start your shopping list'}</a
+				>
+			{:else}
+				Shop online for pickup. <a href="/shopping-list">Learn more...</a>
+			{/if}
+		{/if}
 	</div>
 	<div>
 		{#if user}

@@ -29,7 +29,9 @@
 			{ label: 'Calendar Admin', href: '/admin/calendar' },
 			{ label: 'Links Admin', href: '/admin/links' },
 			{ label: 'Shopping Lists', href: '/admin/shopping-lists' },
-			{ label: 'Users', href: '/admin/users' }
+			{ label: 'Users', href: '/admin/users' },
+			{ label: 'Color Cards', href: '/admin/color-cards' },
+			{ label: 'Pic Audit', href: '/admin/pic-audit' }
 		]
 	};
 

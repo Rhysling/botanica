@@ -36,7 +36,7 @@
 
 <main id="top">
 	<Header {isHome} {heading} />
-	<UserBar user={data.user} />
+	<UserBar user={data.user} storeEnabled={data.storeEnabled} listCount={data.listCount} />
 	<Headroom offset={110}>
 		<Nav isAdmin={data.user?.isAdmin ?? false} />
 	</Headroom>
