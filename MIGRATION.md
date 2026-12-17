@@ -1,0 +1,87 @@
+# Botanica Migration Plan
+
+Agreed 2026-12-17. Consolidate **BotanicaStoreFront** (Svelte 5 SPA) and **BotanicaStoreBack** (.NET 10 API, `D:\aa-dev\BotanicaStoreBack`) into one **SvelteKit 3.x** app, moved from Azure to **Fly.io** (`botanica.fly.dev`, region `sjc`), then point `botanicaplants.com` at it.
+
+Work happens on the `migration` branch of this repo.
+
+## Current state (as found)
+
+- Production back end already runs on **SQLite** (`Db\BotanicaProdSqlite.db` in the Azure app folder, on the back end's `SQLite` branch). There is no Azure SQL Server conversion to do. *To confirm: that build is what is deployed, and the data is consistent.*
+- Views broken by the SQL Server → SQLite move were fixed in back-end commit `3ea89cf` (`Db/fix-views-2026-12-17.sql`). **Still to do: apply that script to the production database** (stop app, download by FTP, run script, upload, start).
+- Images: ~1 GB, ~1,740 JPEGs in `wwwroot/plantpics`, named `p{plantId:0000}_{picId:00}_{yyMMdd-HHmmss}.jpg` (`picId` 0 = small). No server-side resizing.
+- Admin sign-in: `@polson.com` address + `Users.IsAdmin` + one shared password (`BotanicaStoreAdminPw`). Customers sign in with email (+ name) only.
+- Color Cards: built in code with the paid sautinsoft library; text only, Letter landscape, two columns.
+- Email: Mailgun, domain `polson.com`, from `pamela@polson.com`. Tax rate 10.25%.
+
+## Decisions
+
+### Platform
+- Fresh **SvelteKit 3.x** scaffold at the repo root, `adapter-node`, Node 24, TypeScript. Current `src/` moves to `legacy/` for reference during porting and is **deleted before merge**.
+- Docker on Fly: **one machine, one volume** (3 GB, mounted at `/data`). No horizontal scaling; deploys cause a few seconds of downtime.
+- Axios, custom router, `bust.js` and injected globals (`baseURL`, `appIsProduction`, `appVersionKey`) are removed. Data loads through `load` functions, form actions and `+server.ts` routes.
+- **Styling:** modern CSS (native nesting, custom properties), hard-coded breakpoints. No Sass, no Tailwind. Similar look and feel; not pixel-perfect.
+- SweetAlert2 replaced by native `<dialog>`. Google Sign-In dropped.
+
+### Data
+- SQLite on the volume (`/data/botanica.db`), **WAL mode**, via **better-sqlite3** with **plain SQL** and hand-written types (no ORM). Replaces `src/types/models.d.ts`.
+- Text columns where case should not matter (emails, names used for lookup or sorting) get `COLLATE NOCASE`.
+- Migration script: take the production `.db`, apply schema changes (new columns, collations, password table), and verify row counts and spot values against the old site.
+
+### Images
+- Stored on the volume (`/data/plantpics`), same filenames; served by the app with long-lived cache headers (filenames carry a version key).
+- Keep current delete behaviour: deleting a picture removes only the DB entry; Pic Audit moves orphan files aside.
+
+### URLs
+- Plant pages: **`/plants/{slug}`** using the existing unique `Plants.Slug` (e.g. `verbena-bonariensis-2`). Slugs are set once on first save and are not changed on rename.
+- Only listed, non-deleted plants are served publicly; anything else returns 404.
+- Old `/plant?id=123` links → **301** to `/plants/{slug}`, **for listed plants only** (otherwise 404), so the redirect can't be used to enumerate.
+- Pages rendered on the server, with per-plant title, description and social-preview image, plus `sitemap.xml`. Existing `robots.txt` and `noai` / `tdm-reservation` rules kept.
+
+### Auth
+- Server-side sessions in an `httpOnly`, `Secure`, `SameSite=Lax` cookie (replaces JWT in `localStorage`).
+- **Admins:** `@polson.com` address and `IsAdmin` set. Each admin has their own password, stored as a hash. Passwords are set and reset by an emailed link (Mailgun), valid for one hour, single use. No existing passwords are migrated.
+- **Customers:** email-only sign-in kept while the store is disabled. An emailed sign-in link is recommended before the store is re-enabled.
+
+### Store
+- Store (wish list / shopping list) is ported in full but **disabled by an environment setting**. Tax rate becomes a config value.
+
+### Color Cards
+- Rebuilt with the free `docx` npm library to match the current layout. Removes the sautinsoft dependency.
+
+### Email
+- Mailgun HTTP API, same domain and sender. API key in Fly secrets.
+
+### Secrets (Fly secret store)
+- Session signing key, Mailgun API key, Tigris/Litestream credentials, store-enabled flag, any others found during porting.
+
+### Backups
+- **Database:** Litestream replicating continuously to a **Tigris** bucket; plus **daily Fly volume snapshots**.
+- **Images:** nightly sync of `/data/plantpics` to the same Tigris bucket.
+- A written restore procedure, tested once before go-live.
+
+### Domain
+- **Bare domain `botanicaplants.com` is primary.** `www` → bare domain redirect is done **in the app** (`hooks.server.ts`), not by Cloudflare rules.
+- Cloudflare proxy stays on. Fly certificates for both names validated with `_acme-challenge` CNAME records. Cloudflare SSL/TLS mode must be **Full (strict)** to avoid redirect loops.
+- Lower DNS TTL a day before cutover.
+
+### Testing
+- Short Playwright suite: main public pages, sign-in, admin edits, Color Cards download, old-URL redirects.
+- Data comparison script (old vs new counts and sample values).
+
+## Phases
+
+1. **Inventory back end:** every endpoint, query, view and rule to port. *(Largely done.)*
+2. **Scaffold:** SvelteKit, SQLite schema, data migration script, `legacy/` folder.
+3. **Public pages:** home, plants, plant detail, calendar, links, about, contact; redirects; SEO.
+4. **Sign-in and admin pages:** sessions, password set/reset, all admin screens.
+5. **Color Cards, image upload, email.**
+6. **Fly setup:** volume, secrets, Litestream, snapshots, image sync; deploy to `botanica.fly.dev`.
+7. **Side-by-side testing** against production.
+8. **Cutover:** stop the Azure app, final FTP copy of `.db` and images, migrate, verify, switch DNS.
+9. **Docs:** update `CLAUDE.md`/`README.md`; delete `legacy/`; archive the back-end repo.
+
+## Open items
+
+- Confirm which back-end build is in production and check data consistency.
+- Apply `fix-views-2026-12-17.sql` to the production database.
+- Merge the back end's `SQLite` branch (now including the view fixes) into its `main`, if wanted.
