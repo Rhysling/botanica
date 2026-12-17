@@ -137,6 +137,29 @@ button {
 	}
 }
 
+/* A button that looks like a link (for POST actions shown inline). */
+button.link {
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background: none;
+	color: var(--link-color);
+	font-size: inherit;
+
+	&:focus {
+		border: none;
+		outline: 1px dotted var(--second-color);
+	}
+
+	&:not(:disabled):hover,
+	&:not(:disabled):active {
+		background: none;
+		color: var(--link-hover);
+		text-decoration: underline;
+	}
+}
+
 /* Text shown only to screen readers. */
 .visually-hidden {
 	position: absolute;

@@ -15,6 +15,10 @@
 	<meta property="og:image" content={data.ogImage} />
 </svelte:head>
 
+{#if data.notListed}
+	<p class="not-listed">This plant is not listed. Only admins can see this page.</p>
+{/if}
+
 <article class="plant">
 	<div class="top">
 		<img src={plant.smallPic} alt={data.name} width="150" height="150" />
@@ -43,6 +47,13 @@
 </article>
 
 <style>
+	.not-listed {
+		margin: 1rem 3rem 0;
+		padding: 0.5rem;
+		text-align: center;
+		background-color: var(--error-secondary);
+	}
+
 	.plant {
 		margin: 2rem 3rem;
 	}

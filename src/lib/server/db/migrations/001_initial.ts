@@ -5,7 +5,7 @@
 //   * Users.PasswordHash (admins only), plus Sessions and PasswordResets tables.
 //   * Views fixed for SQLite (|| concatenation, availability text ported from fnPricesAvailable_ByPlant).
 //
-// Timestamps are TEXT 'YYYY-MM-DD HH:MM:SS' in Pacific time, matching existing data (see time.ts).
+// Timestamps are TEXT 'YYYY-MM-DD HH:MM:SS' in UTC, matching existing data (see time.ts).
 // Booleans are INTEGER 0/1.
 
 export default /* sql */ `

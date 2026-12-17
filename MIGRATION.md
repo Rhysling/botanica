@@ -88,7 +88,7 @@ Work happens on the `migration` branch of this repo.
 - SvelteKit 3 differences from 2.x to remember: config lives in `vite.config.ts` (no `svelte.config.js`); `$app/environment` is now `$app/env`; environment variables are declared in `src/env.ts` with `defineEnvVars` and imported from `$app/env/private`; the scaffold imports `src/lib` as `#lib` (via `package.json` "imports").
 - Database code in `src/lib/server/db/`: `index.ts` (single connection, WAL, opens and migrates on first use), `migrate.ts` (`PRAGMA user_version`), `migrations/NNN_*.ts` (SQL as strings, so both the app and Node scripts can load them).
 - Schema `001_initial`: all legacy tables; `COLLATE NOCASE` on emails, names, slugs, flags; unique `Users.Email` and `Plants.Slug`; `Plants` uses `AUTOINCREMENT`; new `Users.PasswordHash`, `Sessions`, `PasswordResets`; views fixed for SQLite, with the price-text logic in one view, `vwPlantPriceText`. `vwWishListEmail`/`vwWishListEmailItems` were dropped (simple joins; the app queries directly). `vwWishListFlat` now joins `Plants` on the wish-list item, so items whose price row was removed still appear (the old join dropped them).
-- Timestamps: `TEXT 'YYYY-MM-DD HH:MM:SS'`, Pacific time (`src/lib/server/time.ts`); fractional seconds dropped on import.
+- Timestamps: `TEXT 'YYYY-MM-DD HH:MM:SS'` in UTC, as the .NET app stored them (`src/lib/server/time.ts`); fractional seconds dropped on import. (Corrected in phase 4: phase 2 assumed Pacific.)
 - `scripts/import-legacy-db.ts` (`npm run db:import`): builds `data/botanica.db` from a legacy `.db`, checks duplicates first, verifies row counts and integrity, and with `--pics` lists missing picture files. Tested on the dev copy of production: all 13 tables matched, all views matched the fixed back-end views, 1,735/1,735 pictures present.
 - `/healthz` for Fly health checks. Placeholder home page reads the database.
 
@@ -105,6 +105,23 @@ Work happens on the `migration` branch of this repo.
 - Small changes: plant names in the list link to the plant page; the plant page also shows availability and a "See all plants" link; Permalinks open in the same tab (list state is in the URL now); phone number is a `tel:` link.
 - SvelteKit 3 notes: `Handle` is imported from `@sveltejs/kit/hooks`; `redirect()` to another origin needs `{ external: [...] }`.
 - Not yet: user bar (sign-in, shopping-list summary) — phase 4.
+
+### Phase 4 — sign-in and admin pages (done, 2026-12-17)
+
+- Sign-in at `/signin` (plus `/signin/forgot`, `/signin/reset`, POST `/signout`). Email only for customers; a password is required for `@polson.com` addresses (and subdomains) and for any admin. Passwords are hashed with scrypt; at least 10 characters.
+- Sessions: random token in an httpOnly `session` cookie (SameSite=Lax, Secure outside dev); only its SHA-256 is stored (`Sessions`). 14 days, renewed when under 7 days remain. Expired sessions and reset tokens are purged hourly.
+- Password reset: emailed link, valid 60 minutes, single use, stored hashed (`PasswordResets`); sent only for staff/admin accounts, and the page answers the same whether or not the account exists. Setting a password signs out the user's other sessions. Failed sign-ins and reset requests are rate-limited (8 per 15 minutes per address and email; in memory).
+- `npm run set-password -- <email> [database] [--admin]` sets a password from the command line (the first admin, or when email is down). Reads from the terminal without echo, or one line per prompt from piped input.
+- Email through the Mailgun HTTP API (`src/lib/server/mail.ts`). New env vars `MAILGUN_API_KEY` (secret), `MAILGUN_DOMAIN`, `MAILGUN_BASE_URL`, `MAIL_FROM`. With no key, emails go to the server log.
+- Admin pages under `/admin` (guarded in `hooks.server.ts` and again in the admin layout; never indexed): Plant Admin (`/admin/plants`), Availability, Calendar Admin, Links Admin, Shopping Lists, Users. Old admin paths (`/plant-admin`, …) 301 to the new ones.
+- Admin lists filter and page on the server, with the filter in the URL. Plant Admin remembers its last filter in a cookie (`?clear=1` or Cancel forgets it). Editors are native `<dialog>`s opened by `?edit=id|new`; all changes are form actions (validated on the server, errors shown in the dialog). Deleting a plant asks for confirmation and stays a soft delete.
+- Admins can preview unlisted plants at `/plants/{slug}` (with a "not listed" banner, not indexed); everyone else gets 404.
+- New plants get their slug from `genus species id`, with the same rules as the .NET app's Slugify setup (checked against the existing slugs; the 45 that differ are plants renamed after their slug was set). Slugs never change on rename, so links keep working.
+- Timestamps are stored in UTC and shown in Pacific time (`9/6/26 8:58 AM PDT`); placeholder dates before 1990 show as "None". Calendar dates are plain dates.
+- The robots meta tag moved from `app.html` to the root layout so admin, sign-in and preview pages can say `noindex`.
+- Users admin also shows which users are admins and which have a password.
+- Tested on a copy of the database with the built server: sign-in (wrong password, missing password, cross-origin POST rejected), reset (mismatch, success, reuse refused, old sessions ended), sign-out, admin guard for visitors and customers, and every admin action.
+- Not yet: picture upload/delete ("Edit Pictures"), Pic Audit, Color Cards, the store pages — phase 5.
 
 ### Local setup
 

@@ -18,7 +18,8 @@
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"db:import": "node scripts/import-legacy-db.ts"
+		"db:import": "node scripts/import-legacy-db.ts",
+		"set-password": "node scripts/set-password.ts"
 	},
 	"dependencies": {
 		"better-sqlite3": "^13.2.0",

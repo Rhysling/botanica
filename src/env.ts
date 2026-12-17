@@ -18,5 +18,21 @@ export const variables = defineEnvVars({
 	STORE_ENABLED: {
 		description: 'Set to "true" to turn on the online shopping list. Default off.',
 		schema: (v) => v === 'true'
+	},
+	MAILGUN_API_KEY: {
+		description: 'Mailgun API key (secret). When unset, emails are written to the server log instead of sent.',
+		schema: (v) => v || undefined
+	},
+	MAILGUN_DOMAIN: {
+		description: 'Mailgun sending domain. Default polson.com',
+		schema: (v) => v || 'polson.com'
+	},
+	MAILGUN_BASE_URL: {
+		description: 'Mailgun API base URL. Default https://api.mailgun.net/v3',
+		schema: (v) => (v || 'https://api.mailgun.net/v3').replace(/\/+$/, '')
+	},
+	MAIL_FROM: {
+		description: 'From address for emails. Default "Botanica <pamela@polson.com>"',
+		schema: (v) => v || 'Botanica <pamela@polson.com>'
 	}
 });

@@ -5,7 +5,9 @@
 	type NavItem = { label: string; href: string };
 	type NavGroup = { label: string; children: NavItem[] };
 
-	const items: (NavItem | NavGroup)[] = [
+	let { isAdmin = false }: { isAdmin?: boolean } = $props();
+
+	const publicItems: (NavItem | NavGroup)[] = [
 		{ label: 'Home', href: '/' },
 		{ label: 'Plants', href: '/plants' },
 		{ label: 'Calendar', href: '/calendar' },
@@ -18,6 +20,20 @@
 			]
 		}
 	];
+
+	const adminGroup: NavGroup = {
+		label: 'Admin',
+		children: [
+			{ label: 'Plant Admin', href: '/admin/plants' },
+			{ label: 'Availability', href: '/admin/availability' },
+			{ label: 'Calendar Admin', href: '/admin/calendar' },
+			{ label: 'Links Admin', href: '/admin/links' },
+			{ label: 'Shopping Lists', href: '/admin/shopping-lists' },
+			{ label: 'Users', href: '/admin/users' }
+		]
+	};
+
+	const items = $derived(isAdmin ? [...publicItems, adminGroup] : publicItems);
 
 	let menuOpen = $state(false); // mobile menu
 	let openGroup = $state(''); // expanded dropdown

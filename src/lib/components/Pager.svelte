@@ -1,13 +1,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { plantsUrl, type PlantQuery } from '#lib/plant-query.ts';
 
-	let { query, pages }: { query: PlantQuery; pages: number } = $props();
+	let { page, pages, urlFor }: { page: number; pages: number; urlFor: (page: number) => string } = $props();
 
-	const current = $derived(Math.min(query.page, pages));
+	const current = $derived(Math.max(1, Math.min(page, pages)));
 	const isFirst = $derived(current <= 1);
 	const isLast = $derived(current >= pages);
-	const url = (page: number) => plantsUrl({ ...query, page });
+	const url = (n: number) => urlFor(n);
 </script>
 
 <div class="pager">

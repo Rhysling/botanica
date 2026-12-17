@@ -2,15 +2,17 @@
 	import '../app.css';
 	import { page } from '$app/state';
 	import Header from '#lib/components/Header.svelte';
+	import UserBar from '#lib/components/UserBar.svelte';
 	import Headroom from '#lib/components/Headroom.svelte';
 	import Nav from '#lib/components/Nav.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import type { LayoutProps } from './$types';
 
-	let { children }: LayoutProps = $props();
+	let { data, children }: LayoutProps = $props();
 
 	// Pages return `title` (shown under the logo) and optionally `docTitle` and `description`.
-	type PageMeta = { title?: string; docTitle?: string; description?: string; canonical?: string };
+	// `noindex: true` keeps a page out of search results (admin pages, previews).
+	type PageMeta = { title?: string; docTitle?: string; description?: string; canonical?: string; noindex?: boolean };
 	const meta = $derived(page.data as PageMeta);
 
 	const isHome = $derived(page.url.pathname === '/');
@@ -20,6 +22,10 @@
 
 <svelte:head>
 	<title>{docTitle}</title>
+	<meta
+		name="robots"
+		content={meta.noindex || page.error ? 'noindex, nofollow, noai, noimageai' : 'index, follow, noai, noimageai'}
+	/>
 	{#if meta.description}
 		<meta name="description" content={meta.description} />
 	{/if}
@@ -30,8 +36,9 @@
 
 <main id="top">
 	<Header {isHome} {heading} />
+	<UserBar user={data.user} />
 	<Headroom offset={110}>
-		<Nav />
+		<Nav isAdmin={data.user?.isAdmin ?? false} />
 	</Headroom>
 	{@render children()}
 	<Footer {isHome} />

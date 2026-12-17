@@ -3,6 +3,7 @@
 	import Pager from '#lib/components/Pager.svelte';
 	import PlantCard from '#lib/components/PlantCard.svelte';
 	import PicDialog from '#lib/components/PicDialog.svelte';
+	import { plantsUrl } from '#lib/plant-query.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -14,7 +15,7 @@
 	<div class="filter-pager">
 		<PlantFilter query={data.query} />
 		<div class="pager">
-			<Pager query={data.query} pages={data.pages} />
+			<Pager page={data.query.page} pages={data.pages} urlFor={(page) => plantsUrl({ ...data.query, page })} />
 		</div>
 	</div>
 {/snippet}

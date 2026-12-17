@@ -1,11 +1,19 @@
 import { error } from '@sveltejs/kit';
-import { findListedPlantBySlug } from '#lib/server/plants.ts';
+import { findListedPlantBySlug, findPlantBySlugForAdminPreview } from '#lib/server/plants.ts';
 import { lineSplit } from '#lib/plants.ts';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params, parent }) => {
-	// Only listed, non-deleted plants are public.
-	const plant = findListedPlantBySlug(params.slug);
+export const load: PageServerLoad = async ({ params, parent, locals }) => {
+	// Only listed, non-deleted plants are public. Admins may preview unlisted ones.
+	let plant = findListedPlantBySlug(params.slug);
+	let notListed = false;
+	if (!plant && locals.user?.isAdmin) {
+		const preview = findPlantBySlugForAdminPreview(params.slug);
+		if (preview) {
+			plant = preview;
+			notListed = !preview.isListed;
+		}
+	}
 	if (!plant) error(404, 'Plant not found.');
 
 	const { siteUrl } = await parent();
@@ -20,6 +28,8 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 		canonical: `${siteUrl}/plants/${plant.slug}`,
 		ogImage: siteUrl + plant.smallPic,
 		plant,
+		notListed,
+		noindex: notListed,
 		name,
 		line1,
 		line2

@@ -1,6 +1,6 @@
 import { getDb } from './db/index.ts';
 import { cleanHtml } from './sanitize.ts';
-import { nowDb } from './time.ts';
+import { todayPacific } from './time.ts';
 import type { CalendarItem } from '#lib/types.ts';
 
 export type { CalendarItem };
@@ -51,7 +51,7 @@ function toItem(r: CalendarRow): CalendarItem {
 
 /** Events that start or end today or later (Pacific time), soonest first. */
 export function futureEvents(): CalendarItem[] {
-	const today = nowDb().slice(0, 10);
+	const today = todayPacific();
 	const rows = getDb()
 		.prepare(
 			`SELECT * FROM Calendar WHERE (BeginDate >= @today) OR (EndDate >= @today) ORDER BY BeginDate`
