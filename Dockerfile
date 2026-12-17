@@ -30,7 +30,7 @@ COPY --from=litestream /usr/local/bin/litestream /usr/local/bin/litestream
 COPY --from=build /app/build ./build
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./
-# For scripts run over `fly ssh console` (set-password, pics:sync, db:import), as TypeScript.
+# For scripts run over `fly ssh console` (set-password, pics:sync), as TypeScript.
 COPY scripts ./scripts
 COPY src/lib ./src/lib
 COPY deploy/litestream.yml /etc/litestream.yml

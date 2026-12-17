@@ -4,6 +4,8 @@ Agreed 2026-12-17. Consolidate **BotanicaStoreFront** (Svelte 5 SPA) and **Botan
 
 Work happens on the `migration` branch of this repo.
 
+> **Done 2026-12-17.** botanicaplants.com runs on the new app. This file is now the record of the move; for working on the app see [README.md](README.md) and [CLAUDE.md](CLAUDE.md). Scripts and folders named below that were only for the move (`legacy/`, `scripts/import-legacy-db.ts`, `scripts/compare-legacy.ts`) were deleted in phase 9 and remain in git history.
+
 ## Current state (as found)
 
 - Production back end already runs on **SQLite** (`Db\BotanicaProdSqlite.db` in the Azure app folder, on the back end's `SQLite` branch). There is no Azure SQL Server conversion to do. *To confirm: that build is what is deployed, and the data is consistent.*
@@ -184,18 +186,14 @@ The production data is already on Fly (phase 6), and the old site has been suspe
 - Rollback: point the `@` and `www` records back at the old Azure host. Keep the Azure app stopped (not deleted) until phase 9.
 - Still to do by the owner: set an admin password (reset email) and sign in on botanicaplants.com.
 
-### Local setup
+### Phase 9 — docs and clean-up (done, 2026-12-17)
 
-```bash
-npm install
-cp .env.example .env     # DATA_DIR=./data, PICS_DIR=./public/plantpics
-npm run db:import -- ../BotanicaStoreBack/BotanicaStoreBack/Db/BotanicaDevSqlite.db --pics public/plantpics
-npm run dev              # http://localhost:5050
-```
+- `CLAUDE.md` rewritten for the new app; new `README.md` (local setup from a copy of the live data, checks, deploy, layout). `docs/restore.md`: import section generalised, status updated.
+- Deleted `legacy/`, `scripts/compare-legacy.ts`, `scripts/import-legacy-db.ts` and `npm run db:import`. Removed their mentions from `vite.config.ts`, `.dockerignore`, `Dockerfile` and `.env.example`.
+- Owner: archive the back-end repo (`BotanicaStoreBack`) on GitHub; delete the Azure app and its resources once happy (rollback until then: point DNS back at it); merge `migration` into `main`.
 
 ## Open items
 
-- Confirm which back-end build is in production and check data consistency.
-- Apply `fix-views-2026-12-17.sql` to the production database (likely moot now that production moves to the new app; confirm before closing).
-- Merge the back end's `SQLite` branch (now including the view fixes) into its `main`, if wanted.
+- `fix-views-2026-12-17.sql` was never applied to the old production database. Moot: the new app has its own views, and the old database is retired.
+- The back end's `SQLite` branch (with the view fixes) was never merged into its `main`. Merge before archiving if you want `main` to show the last state.
 - Unused legacy tables (`Keys`, `Subscribers` — 783 names/addresses, `ResourceItems`, `ResourceIcons`, `PlantStatusEnum`) are carried over unchanged. Decide whether to keep them.

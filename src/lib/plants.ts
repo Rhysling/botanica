@@ -30,7 +30,7 @@ export function picPaths(plantId: number, picsJson: string | null): { small: str
 
 /**
  * Split a plant name into two display lines, as the color cards do.
- * Port of BotanicaStoreBack.ColorCards.Utils.LineSplit — keep the two in step.
+ * Ported from the old .NET app (ColorCards.Utils.LineSplit), so card names wrap as they always have.
  */
 export function lineSplit(genusIn: string, speciesIn: string): [string, string] {
 	const genus = genusIn.trim();

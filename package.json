@@ -18,7 +18,6 @@
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"db:import": "node scripts/import-legacy-db.ts",
 		"set-password": "node scripts/set-password.ts",
 		"pics:sync": "node scripts/sync-pics.ts",
 		"test:e2e": "npm run build && playwright test"

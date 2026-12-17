@@ -23,7 +23,7 @@ export default defineConfig({
 		port: 5050,
 		watch: {
 			// Keep the dev server from watching the database and the 1 GB of plant pictures.
-			ignored: ['**/data/**', '**/public/plantpics/**', '**/legacy/**']
+			ignored: ['**/data/**', '**/public/plantpics/**']
 		}
 	},
 	ssr: {

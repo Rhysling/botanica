@@ -3,7 +3,6 @@ build
 .svelte-kit
 data
 dist
-legacy
 public
 secrets
 tools

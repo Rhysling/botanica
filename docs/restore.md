@@ -2,7 +2,7 @@
 
 How Botanica's data is backed up, and how to get it back. The app runs on one Fly.io machine (app `botanica`, region `sjc`). The database and plant pictures live on its volume, mounted at `/data`.
 
-> **Status:** written 2026-12-17 from the setup used by Crosserator, where these steps were tried. Steps marked *(not yet tried here)* haven't been run on Botanica yet.
+> **Status:** written 2026-12-17 from the setup used by Crosserator, where these steps were tried. On Botanica, *Import a database* loaded the production data on 2026-12-17, and a test restore from the bucket into a temporary file passed SQLite's integrity check. Steps marked *(not yet tried here)* haven't been run on Botanica yet.
 
 **From Git Bash on Windows,** run `export MSYS_NO_PATHCONV=1` first. Otherwise Git Bash rewrites remote paths such as `/data/IMPORT.db` into Windows paths (`C:/Program Files/Git/data/...`). PowerShell and cmd don't have this problem.
 
@@ -49,34 +49,29 @@ Pictures uploaded after the restore point are no longer listed on their plants; 
 
 ## Import a database
 
-Use this to load test data onto the site now, and the production data at cutover.
+Use this to replace the live database with one prepared elsewhere, for example a copy fixed up on your own computer. (Production was loaded this way at the 2026 move off Azure.) The database must be a Botanica database (`PRAGMA user_version` 1 or later; the app upgrades older schema versions on start).
 
-1. Make the database to import. At cutover: download the old production `.db` by FTP, then build Botanica's database from it:
-   ```
-   npm run db:import -- <old-production.db> --pics <downloaded plantpics folder>
-   ```
-   This writes `data/botanica.db` (see `scripts/import-legacy-db.ts`). Then make a consistent single-file copy:
+1. Make a consistent single-file copy of the database to load:
    ```
    node -e "require('better-sqlite3')('data/botanica.db').backup('import.db')"
    ```
-2. Upload it, and the pictures if the volume has none yet:
+2. Upload it under a temporary name, then rename it, so a half-finished upload is never imported:
    ```
-   fly ssh sftp put import.db /data/IMPORT.db
+   fly ssh sftp put import.db /data/IMPORT.db.part
+   fly ssh console -C "mv /data/IMPORT.db.part /data/IMPORT.db"
+   ```
+   If pictures are needed too: `put` never overwrites, so upload to a new folder and move them over (`mv -n` keeps any file already there):
+   ```
    fly ssh sftp put public/plantpics /data/plantpics-upload --recursive
    fly ssh console -C "sh -c 'mv -n /data/plantpics-upload/p*.jpg /data/plantpics/ && rm -r /data/plantpics-upload'"
    ```
-   `put` never overwrites, so pictures go to a new folder and are moved over. (`mv -n` keeps any file already there.)
-3. Set a new backup path, which restarts the machine and imports:
+3. Set a new backup path, which restarts the machine and imports. The previous database is moved to `/data/pre-import-<time>/`:
    ```
    fly secrets set DB_REPLICA_PATH=db-20270301
    ```
-4. Push the pictures to the bucket now rather than waiting for the reconcile:
+4. If pictures were uploaded, push them to the bucket now rather than waiting for the nightly reconcile:
    ```
    fly ssh console -C "npm run pics:sync"
-   ```
-5. Imported users have no password. Admins set theirs with "Set or reset password" on the sign-in page (emailed link), or:
-   ```
-   fly ssh console -C "npm run set-password -- someone@polson.com"
    ```
 
 ## Rebuild after losing the volume
