@@ -1,7 +1,8 @@
 import { redirect } from '@sveltejs/kit';
-import type { Handle } from '@sveltejs/kit/hooks';
+import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
 import { SITE_URL } from '$app/env/private';
 import { purgeExpired, readSession } from '#lib/server/auth.ts';
+import { startPictureBackups } from '#lib/server/backup/index.ts';
 
 const site = new URL(SITE_URL);
 
@@ -18,6 +19,10 @@ const OLD_ADMIN_PATHS: Record<string, string> = {
 };
 
 let lastPurge = 0;
+
+export const init: ServerInit = () => {
+	startPictureBackups();
+};
 
 export const handle: Handle = async ({ event, resolve }) => {
 	// www.botanicaplants.com -> botanicaplants.com (done here, not in Cloudflare rules).
@@ -51,6 +56,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
 	response.headers.set('X-Frame-Options', 'SAMEORIGIN');
 	if (event.locals.user) response.headers.set('Cache-Control', 'private, no-store');
+	// Only the real site is indexed; botanica.fly.dev (and any other host) is not.
+	if (host !== site.host) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 
 	return response;
 };

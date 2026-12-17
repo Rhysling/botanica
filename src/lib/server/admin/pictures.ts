@@ -13,6 +13,7 @@ import path from 'node:path';
 import { getDb } from '../db/index.ts';
 import { config } from '../config.ts';
 import { nowDb } from '../time.ts';
+import { backupPictureSoon } from '../backup/index.ts';
 
 type StoredPic = { picId: number; key: string; pvt?: number; plantId?: number };
 
@@ -98,6 +99,7 @@ export async function savePicture(plantId: number, isSmall: boolean, bytes: Uint
 	const tmp = final + '.uploading';
 	await fs.promises.writeFile(tmp, bytes);
 	await fs.promises.rename(tmp, final);
+	backupPictureSoon(final);
 
 	// Read again just before writing, in case the list changed meanwhile.
 	const now = plantPics(plantId) ?? [];

@@ -1,0 +1,14 @@
+node_modules
+build
+.svelte-kit
+data
+dist
+legacy
+public
+secrets
+tools
+.env
+.env.*
+!.env.example
+.git
+*.docx

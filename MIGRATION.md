@@ -137,6 +137,18 @@ Work happens on the `migration` branch of this repo.
   - New env vars: `TAX_RATE` (default 0.1025), `SHOPPING_LIST_CC`, `SHOPPING_LIST_BCC`.
 - Tested with the built server, a copy of the database and a scratch pictures folder: uploads (small, big, replacing, not-a-JPEG refused), delete, audit and archive; Color Cards page, download, unknown flag, visitors refused; the store on and off, add/update/remove, another user's list untouched, a price sent by the browser ignored, the email (text logged; HTML rendered and checked for unfilled fields and escaping).
 
+### Phase 6 — Fly setup (done)
+
+- Same shape as Crosserator's working setup: `Dockerfile` (Node 24, Litestream 0.5.20 checked against its SHA-256, `sqlite3` for inspection), `deploy/start.sh` (imports `/data/IMPORT.db`, restores on request via `/data/RESTORE`, restores a new empty volume from the bucket, then runs `litestream replicate -exec "node build"`), `deploy/litestream.yml`, `fly.toml`, `.dockerignore`, `.gitattributes` (LF for files used in the container).
+- `fly.toml`: one always-on `shared-cpu-1x` 512 MB machine in `sjc`; 3 GB volume `data` at `/data` with daily snapshots kept 7 days; `/healthz` check; `BODY_SIZE_LIMIT=16M`; `STORE_ENABLED=false`.
+- The request origin comes from the Host header and Fly's `X-Forwarded-Proto` (`PROTOCOL_HEADER`), not a fixed `ORIGIN`, so forms work on both `botanica.fly.dev` and `botanicaplants.com`. Any host other than `SITE_URL`'s gets `X-Robots-Tag: noindex`, so `botanica.fly.dev` is never indexed. `ADDRESS_HEADER=fly-client-ip` for the sign-in rate limit.
+- Picture backups (`src/lib/server/backup/`): each upload is copied to the bucket under `plantpics/` at once; the whole folder is reconciled 2 minutes after start and nightly at 03:15 Pacific. Add-only: nothing is deleted from the bucket. `npm run pics:sync` (`--dry-run`, `--restore`) does the same by hand. New dependency `@aws-sdk/client-s3`.
+- No session-signing secret is needed: session tokens are random and stored hashed.
+- `docs/restore.md`: what is backed up, how to check it, restore (latest or point in time), import, rebuild after losing the volume, restore from a snapshot.
+- `allowScripts` sets `better-sqlite3` to `false`: it ships prebuilt binaries, and its fallback `node-gyp` build fails in the slim image (no Python).
+- On Fly (2026-12-17): bucket `botanica-backup` (Tigris), volume `data` (3 GB, `sjc`), one machine. The production site was suspended, so the **production data** was loaded now instead of test data: the production database, converted with `db:import` (all 13 tables matched; 1,680 plants, 118 listed; 1,951 pictures referenced, none missing), imported through `/data/IMPORT.db` with `DB_REPLICA_PATH=db-20261217`; 2,048 pictures (1,988 plus 60 in `orphans/`, 1.2 GB) copied to `/data/plantpics` and synced to the bucket. A test restore from the backup passed the integrity check. Cutover needs no second data migration unless production data changes first.
+- Still to do by the owner: `fly secrets set MAILGUN_API_KEY=... -a botanica`; each admin sets a password (`npm run set-password` over `fly ssh console`, or the reset email once Mailgun is set).
+
 ### Local setup
 
 ```bash
@@ -149,6 +161,6 @@ npm run dev              # http://localhost:5050
 ## Open items
 
 - Confirm which back-end build is in production and check data consistency.
-- Apply `fix-views-2026-12-17.sql` to the production database.
+- Apply `fix-views-2026-12-17.sql` to the production database (likely moot now that production moves to the new app; confirm before closing).
 - Merge the back end's `SQLite` branch (now including the view fixes) into its `main`, if wanted.
 - Unused legacy tables (`Keys`, `Subscribers` — 783 names/addresses, `ResourceItems`, `ResourceIcons`, `PlantStatusEnum`) are carried over unchanged. Decide whether to keep them.
