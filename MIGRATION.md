@@ -8,8 +8,8 @@ Work happens on the `migration` branch of this repo.
 
 ## Current state (as found)
 
-- Production back end already runs on **SQLite** (`Db\BotanicaProdSqlite.db` in the Azure app folder, on the back end's `SQLite` branch). There is no Azure SQL Server conversion to do. *To confirm: that build is what is deployed, and the data is consistent.*
-- Views broken by the SQL Server → SQLite move were fixed in back-end commit `3ea89cf` (`Db/fix-views-2026-12-17.sql`). **Still to do: apply that script to the production database** (stop app, download by FTP, run script, upload, start).
+- Production back end already runs on **SQLite** (`Db\BotanicaProdSqlite.db` in the Azure app folder, on the back end's `SQLite` branch). There is no Azure SQL Server conversion to do. *(Confirmed in phase 7: the old API on the production data matched the new app.)*
+- Views broken by the SQL Server → SQLite move were fixed in back-end commit `3ea89cf` (`Db/fix-views-2026-12-17.sql`). Never applied to the old production database: not needed, since the new app has its own views and the old database is retired.
 - Images: ~1 GB, ~1,740 JPEGs in `wwwroot/plantpics`, named `p{plantId:0000}_{picId:00}_{yyMMdd-HHmmss}.jpg` (`picId` 0 = small). No server-side resizing.
 - Admin sign-in: `@polson.com` address + `Users.IsAdmin` + one shared password (`BotanicaStoreAdminPw`). Customers sign in with email (+ name) only.
 - Color Cards: built in code with the paid sautinsoft library; text only, Letter landscape, two columns.
@@ -149,7 +149,7 @@ Work happens on the `migration` branch of this repo.
 - `docs/restore.md`: what is backed up, how to check it, restore (latest or point in time), import, rebuild after losing the volume, restore from a snapshot.
 - `allowScripts` sets `better-sqlite3` to `false`: it ships prebuilt binaries, and its fallback `node-gyp` build fails in the slim image (no Python).
 - On Fly (2026-12-17): bucket `botanica-backup` (Tigris), volume `data` (3 GB, `sjc`), one machine. The production site was suspended, so the **production data** was loaded now instead of test data: the production database, converted with `db:import` (all 13 tables matched; 1,680 plants, 118 listed; 1,951 pictures referenced, none missing), imported through `/data/IMPORT.db` with `DB_REPLICA_PATH=db-20261217`; 2,048 pictures (1,988 plus 60 in `orphans/`, 1.2 GB) copied to `/data/plantpics` and synced to the bucket. A test restore from the backup passed the integrity check. Cutover needs no second data migration unless production data changes first.
-- Still to do by the owner: `fly secrets set MAILGUN_API_KEY=... -a botanica`; each admin sets a password (`npm run set-password` over `fly ssh console`, or the reset email once Mailgun is set).
+- Done by the owner: `MAILGUN_API_KEY` set as a Fly secret; admin password set.
 
 ### Phase 7 — side-by-side testing (automated checks done; owner review open)
 
@@ -163,7 +163,7 @@ The production site is suspended, so "side by side" means the old .NET API and o
   - `npm run test:e2e` builds and runs all of them on a throwaway copy in `.e2e/` (`E2E_SOURCE_DB`, `E2E_SOURCE_PICS` choose the data; default `data/botanica.db`, `public/plantpics`). `BASE_URL=https://botanica.fly.dev npx playwright test` runs the public ones against the deployed site. **All pass locally on production data and against botanica.fly.dev.** New dev dependency `@playwright/test`; `tests/` is type-checked.
   - A local `node build` needs `ORIGIN=http://localhost:PORT`: without it the Node adapter assumes https and refuses form posts. Not needed on Fly (`PROTOCOL_HEADER`).
 - **Screenshots**, old SPA vs new app on the same data, 22 pairs (public pages at desktop and phone width, all admin pages): nearly identical. Seen so far: the new plant page adds availability, a "See all plants" link and highlights Plants in the menu; the next-sale title on the home page is dark grey instead of olive; admin lists wrap a little tighter.
-- Still to do: the owner reviews the screenshots and tries botanica.fly.dev (sign in after setting a password; the reset email now that Mailgun is set).
+- The screenshots were deleted with the other temporary copies of production data after the cutover.
 
 ### Phase 8 — cutover (done, 2026-12-17)
 
@@ -183,17 +183,18 @@ The production data is already on Fly (phase 6), and the old site has been suspe
 - DNS switched by the owner the same day. Checked through Cloudflare: both names over https; `www` and `http://` give 301 to `https://botanicaplants.com/...` (path and query kept); no `X-Robots-Tag` and robots `index, follow` on the bare domain; sitemap (124 URLs), plant pages, pictures, logo, old `/plant/...` and old admin URLs; same-site form posts accepted, cross-site refused (403). Public Playwright tests: 25/25 on `https://botanicaplants.com` and on `botanica.fly.dev`. Fly logs clean, Litestream replicating.
 - Cloudflare adds two things to pages: email obfuscation (mailto links still work, checked after client-side navigation too) and the Web Analytics beacon. The tests ignore the beacon's load errors, since tracker-blocking DNS stops it.
 - Note: behind Cloudflare, the client address the sign-in rate limit uses (`fly-client-ip`) is Cloudflare's edge, not the visitor. Harmless in practice (key is address + email). Switching to `CF-Connecting-IP` would be spoofable through `botanica.fly.dev`, so it is left as is.
-- Rollback: point the `@` and `www` records back at the old Azure host. Keep the Azure app stopped (not deleted) until phase 9.
-- Still to do by the owner: set an admin password (reset email) and sign in on botanicaplants.com.
+- Rollback: point the `@` and `www` records back at the old Azure host, while the Azure app still exists (stopped).
+- Done by the owner: admin password set (reset email) and signed in on botanicaplants.com.
 
 ### Phase 9 — docs and clean-up (done, 2026-12-17)
 
 - `CLAUDE.md` rewritten for the new app; new `README.md` (local setup from a copy of the live data, checks, deploy, layout). `docs/restore.md`: import section generalised, status updated.
 - Deleted `legacy/`, `scripts/compare-legacy.ts`, `scripts/import-legacy-db.ts` and `npm run db:import`. Removed their mentions from `vite.config.ts`, `.dockerignore`, `Dockerfile` and `.env.example`.
-- Owner: archive the back-end repo (`BotanicaStoreBack`) on GitHub; delete the Azure app and its resources once happy (rollback until then: point DNS back at it); merge `migration` into `main`.
+- Done: `migration` merged into `main` (fast-forward) and deleted, as was the old `sv5` branch; the back end's `SQLite` branch merged into its `main` and deleted; the back-end repo archived on GitHub by the owner.
+- Temporary copies of production data made during the move (scratchpad, `.e2e/`, `test-results/`) were deleted. The owner's export in `D:\aa-dev\tp-botanica-data` is kept as an archive.
 
 ## Open items
 
-- `fix-views-2026-12-17.sql` was never applied to the old production database. Moot: the new app has its own views, and the old database is retired.
-- The back end's `SQLite` branch (with the view fixes) was never merged into its `main`. Merge before archiving if you want `main` to show the last state.
+- Delete the Azure app and its resources once happy. Until then it is the rollback (point DNS back at it).
 - Unused legacy tables (`Keys`, `Subscribers` — 783 names/addresses, `ResourceItems`, `ResourceIcons`, `PlantStatusEnum`) are carried over unchanged. Decide whether to keep them.
+- Two procedures in `docs/restore.md` have not been tried on Botanica: rebuilding after losing the volume, and restoring from a volume snapshot. Rehearsing them needs a temporary second Fly app.
