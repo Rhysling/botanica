@@ -1,8 +1,8 @@
 // Color Cards: a Word document with two cards per plant (one per column, one plant per page),
 // for the plants carrying a flag. Port of BotanicaStoreBack.ColorCards (DocBuilder, CardBuilder),
 // which used SautinSoft.Document; this uses the `docx` package. Same layout: US Letter landscape,
-// margins 0.5/0.25/0.3/0.25 in, two columns 0.25 in apart, Times New Roman, a Wingdings glyph,
-// and a "PicPlaceholder" line where the picture is pasted in Word.
+// margins 0.5/0.25/0.3/0.25 in, header and footer 0 in from the edge, two columns 0.25 in apart,
+// Times New Roman, a Wingdings glyph, and a "PicPlaceholder" line where the picture is pasted in Word.
 
 import {
 	AlignmentType,
@@ -136,7 +136,8 @@ export async function buildColorCards(plants: CardPlant[], year: number): Promis
 					page: {
 						// Portrait dimensions: the docx package swaps them for landscape (w=11in, h=8.5in).
 						size: { width: inch(8.5), height: inch(11), orientation: PageOrientation.LANDSCAPE },
-						margin: { top: inch(0.5), right: inch(0.25), bottom: inch(0.3), left: inch(0.25) }
+						// Header and footer 0" from the edge (Page Setup > Layout).
+						margin: { top: inch(0.5), right: inch(0.25), bottom: inch(0.3), left: inch(0.25), header: 0, footer: 0 }
 					},
 					column: { count: 2, space: inch(0.25), equalWidth: true }
 				},
