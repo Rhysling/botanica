@@ -20,6 +20,7 @@ type PlantRow = {
 	Slug: string;
 	LastUpdate: string;
 	Flag: string | null;
+	IsDeleted: number;
 };
 
 export type AdminPlant = {
@@ -36,6 +37,7 @@ export type AdminPlant = {
 	isNwNative: boolean;
 	isListed: boolean;
 	isFeatured: boolean;
+	isDeleted: boolean;
 	slug: string;
 	flag: string;
 	lastUpdateFormatted: string;
@@ -59,6 +61,7 @@ function toAdminPlant(r: PlantRow): AdminPlant {
 		isNwNative: r.IsNwNative === 1,
 		isListed: r.IsListed === 1,
 		isFeatured: r.IsFeatured === 1,
+		isDeleted: r.IsDeleted === 1,
 		slug: r.Slug,
 		flag: r.Flag ?? '',
 		lastUpdateFormatted: formatPacific(r.LastUpdate),
@@ -74,6 +77,8 @@ export type PlantAdminQuery = {
 	flag: string;
 	listedOnly: boolean;
 	nwNativeOnly: boolean;
+	/** Show only deleted plants (otherwise deleted plants are hidden). */
+	deletedOnly: boolean;
 	recentFirst: boolean;
 	page: number;
 };
@@ -86,6 +91,7 @@ export function parsePlantAdminQuery(sp: URLSearchParams): PlantAdminQuery {
 		flag: (sp.get('flag') ?? '').trim().slice(0, 2),
 		listedOnly: sp.get('listed') === '1',
 		nwNativeOnly: sp.get('nwn') === '1',
+		deletedOnly: sp.get('deleted') === '1',
 		recentFirst: sp.get('recent') === '1',
 		page: Number.isFinite(page) && page > 0 ? page : 1
 	};
@@ -99,6 +105,7 @@ export function plantAdminSearch(q: PlantAdminQuery): string {
 	if (q.flag) sp.set('flag', q.flag);
 	if (q.listedOnly) sp.set('listed', '1');
 	if (q.nwNativeOnly) sp.set('nwn', '1');
+	if (q.deletedOnly) sp.set('deleted', '1');
 	if (q.recentFirst) sp.set('recent', '1');
 	if (q.page > 1) sp.set('page', String(q.page));
 	return sp.toString();
@@ -107,7 +114,7 @@ export function plantAdminSearch(q: PlantAdminQuery): string {
 const like = (s: string) => s.replace(/[\\%_]/g, (c) => '\\' + c);
 
 export function findPlantsForAdmin(q: PlantAdminQuery, perPage: number): { plants: AdminPlant[]; total: number } {
-	const where = ['IsDeleted = 0'];
+	const where = [q.deletedOnly ? 'IsDeleted = 1' : 'IsDeleted = 0'];
 	const args: Record<string, string | number> = {};
 
 	if (q.text) {
@@ -283,4 +290,17 @@ export function deletePlant(plantId: number): void {
 			`UPDATE Plants SET IsListed = 0, IsFeatured = 0, Flag = NULL, IsDeleted = 1, LastUpdate = ? WHERE PlantId = ?`
 		)
 		.run(nowDb(), plantId);
+}
+
+/**
+ * Undo a soft delete. The plant comes back unlisted, unfeatured and without a flag (delete cleared
+ * those); list it again by hand. Returns its slug and name, or undefined if it was not a deleted plant.
+ */
+export function undeletePlant(plantId: number): { slug: string; genus: string; species: string } | undefined {
+	return getDb()
+		.prepare(
+			`UPDATE Plants SET IsDeleted = 0, LastUpdate = ? WHERE PlantId = ? AND IsDeleted = 1
+			 RETURNING Slug AS slug, Genus AS genus, Species AS species`
+		)
+		.get(nowDb(), plantId) as { slug: string; genus: string; species: string } | undefined;
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -15,8 +16,17 @@
 	<meta property="og:image" content={data.ogImage} />
 </svelte:head>
 
-{#if data.notListed}
-	<p class="not-listed">This plant is not listed. Only admins can see this page.</p>
+{#if data.status === 'deleted'}
+	<div class="status">
+		This plant is deleted.
+		<form method="POST" action="/admin/plants?/undelete" use:enhance>
+			<input type="hidden" name="plantId" value={plant.plantId} />
+			<input type="hidden" name="return" value="plant" />
+			<button type="submit" class="link">Undelete</button>
+		</form>
+	</div>
+{:else if data.status === 'unlisted'}
+	<p class="status">This plant is not currently listed.</p>
 {/if}
 
 <article class="plant">
@@ -47,11 +57,16 @@
 </article>
 
 <style>
-	.not-listed {
+	.status {
 		margin: 1rem 3rem 0;
 		padding: 0.5rem;
 		text-align: center;
 		background-color: var(--error-secondary);
+
+		form {
+			display: inline;
+			margin-left: 0.5rem;
+		}
 	}
 
 	.plant {

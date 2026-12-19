@@ -9,14 +9,15 @@ import {
 	readPlantForm,
 	savePlant,
 	setFeatured,
-	setListed
+	setListed,
+	undeletePlant
 } from '#lib/server/admin/plants.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const PER_PAGE = 25;
 const COOKIE = 'plant_admin_filter';
 const COOKIE_PATH = '/admin/plants';
-const FILTER_KEYS = ['type', 'q', 'flag', 'listed', 'nwn', 'recent', 'page'];
+const FILTER_KEYS = ['type', 'q', 'flag', 'listed', 'nwn', 'deleted', 'recent', 'page'];
 
 export const load: PageServerLoad = ({ url, cookies }) => {
 	const sp = url.searchParams;
@@ -104,6 +105,17 @@ export const actions: Actions = {
 		const p = getPlantForAdmin(plantId);
 		deletePlant(plantId);
 		return { message: p ? `Deleted ${p.genus} ${p.species} (${plantId}).` : 'Deleted.' };
+	},
+
+	// Posted from this list or from the deleted plant's own page (return=plant), which it goes back to.
+	undelete: async ({ request }) => {
+		const form = await request.formData();
+		const plantId = readId(form);
+		if (!plantId) return fail(400, { message: 'Unknown plant.' });
+		const p = undeletePlant(plantId);
+		if (!p) return fail(404, { message: 'No deleted plant with that id.' });
+		if (form.get('return') === 'plant') redirect(303, `/plants/${encodeURIComponent(p.slug)}`);
+		return { message: `Undeleted ${p.genus} ${p.species} (${plantId}). It is not listed.` };
 	},
 
 	list: async ({ request }) => {

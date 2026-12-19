@@ -55,7 +55,9 @@ fs.copyFileSync(path.join(picsDir, fs.readdirSync(picsDir).find((f) => f.startsW
 
 // A listed plant for the admin edits (not the one the picture tests use).
 const editPlant = listed.find((p) => p.PlantId !== bigPlant.PlantId)!;
-const unlisted = db.prepare('SELECT Slug FROM Plants WHERE IsListed = 0 AND IsDeleted = 0 LIMIT 1').pluck().get() as string;
+const unlisted = db
+	.prepare('SELECT PlantId, Slug, Genus, Species FROM Plants WHERE IsListed = 0 AND IsDeleted = 0 LIMIT 1')
+	.get() as { PlantId: number; Slug: string; Genus: string; Species: string };
 
 const adminEmail = 'e2e-admin@polson.com';
 const adminPassword = randomBytes(12).toString('base64url');
@@ -73,7 +75,7 @@ fs.writeFileSync(
 			adminPassword,
 			bigPlant: { plantId: bigPlant.PlantId, slug: bigPlant.Slug, genus: bigPlant.Genus },
 			editPlant: { plantId: editPlant.PlantId, slug: editPlant.Slug, genus: editPlant.Genus, species: editPlant.Species },
-			unlistedSlug: unlisted,
+			unlistedPlant: { plantId: unlisted.PlantId, slug: unlisted.Slug, genus: unlisted.Genus, species: unlisted.Species },
 			uploadFile
 		},
 		null,

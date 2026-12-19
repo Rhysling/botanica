@@ -7,7 +7,7 @@ export type E2eInfo = {
 	adminPassword: string;
 	bigPlant: { plantId: number; slug: string; genus: string };
 	editPlant: { plantId: number; slug: string; genus: string; species: string };
-	unlistedSlug: string;
+	unlistedPlant: { plantId: number; slug: string; genus: string; species: string };
 	uploadFile: string;
 };
 

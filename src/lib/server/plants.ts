@@ -82,29 +82,21 @@ export function findListedPlants(
 	return { plants: rows.map(toListedPlant), total };
 }
 
-/** A listed, non-deleted plant by slug; undefined otherwise. */
-export function findListedPlantBySlug(slug: string): ListedPlant | undefined {
-	const row = getDb().prepare('SELECT * FROM vwListedPlants WHERE Slug = ?').get(slug) as
-		| ListedPlantRow
-		| undefined;
-	return row && toListedPlant(row);
-}
-
 /**
- * Any non-deleted plant, listed or not, for an admin's preview. Same shape as a listed plant.
- * Never call this for a visitor who is not an admin.
+ * Any plant by slug, listed or not, deleted or not, with its status. Same shape as a listed plant.
+ * The caller decides who may see it: deleted plants are for admins only.
  */
-export function findPlantBySlugForAdminPreview(slug: string): (ListedPlant & { isListed: boolean }) | undefined {
+export function findPlantBySlug(slug: string): (ListedPlant & { isListed: boolean; isDeleted: boolean }) | undefined {
 	const row = getDb()
 		.prepare(
 			`SELECT p.PlantId, p.Genus, p.Species, p.Family, trim(coalesce(p.Description, '')) AS Description,
 			        p.PlantSize, p.PlantType, p.PlantZone, p.IsNwNative, p.Pics, p.IsFeatured, p.Slug,
-			        t.Available AS Availability, p.IsListed
+			        t.Available AS Availability, p.IsListed, p.IsDeleted
 			 FROM Plants p INNER JOIN vwPlantPriceText t ON (p.PlantId = t.PlantId)
-			 WHERE p.Slug = ? AND p.IsDeleted = 0`
+			 WHERE p.Slug = ?`
 		)
-		.get(slug) as (ListedPlantRow & { IsListed: number }) | undefined;
-	return row && { ...toListedPlant(row), isListed: row.IsListed === 1 };
+		.get(slug) as (ListedPlantRow & { IsListed: number; IsDeleted: number }) | undefined;
+	return row && { ...toListedPlant(row), isListed: row.IsListed === 1, isDeleted: row.IsDeleted === 1 };
 }
 
 /** The featured plant shown on the home page (first by name if several are flagged). */

@@ -1,10 +1,11 @@
 import { error, redirect } from '@sveltejs/kit';
-import { findListedPlantBySlug } from '#lib/server/plants.ts';
+import { findPlantBySlug } from '#lib/server/plants.ts';
 import type { RequestHandler } from './$types';
 
-// Old permalinks: /plant/{slug} -> /plants/{slug} (permanent), for listed plants only,
-// so the redirect can't be used to discover unlisted plants.
+// Old permalinks: /plant/{slug} -> /plants/{slug} (permanent), for any plant that is not deleted,
+// so the redirect can't be used to discover deleted plants.
 export const GET: RequestHandler = ({ params }) => {
-	if (!findListedPlantBySlug(params.slug)) error(404, 'Plant not found.');
-	redirect(301, `/plants/${encodeURIComponent(params.slug)}`);
+	const plant = findPlantBySlug(params.slug);
+	if (!plant || plant.isDeleted) error(404, 'Plant not found.');
+	redirect(301, `/plants/${encodeURIComponent(plant.slug)}`);
 };

@@ -103,24 +103,74 @@ test('unlist and relist a plant', async ({ browser }) => {
 	await row.getByRole('button', { name: 'Unlist' }).click();
 	await expect(row.getByRole('button', { name: 'List', exact: true })).toBeVisible();
 
+	// Visitors still see it by its URL, marked as not listed.
 	const visitor = await browser.newPage();
-	expect((await visitor.goto(`/plants/${p.slug}`))?.status()).toBe(404);
-	// The admin still sees it, marked as not listed.
-	await page.goto(`/plants/${p.slug}`);
-	await expect(page.getByText('This plant is not listed.')).toBeVisible();
+	expect((await visitor.goto(`/plants/${p.slug}`))?.status()).toBe(200);
+	await expect(visitor.getByText('This plant is not currently listed.')).toBeVisible();
 
 	await page.goto(`/admin/plants?q=${encodeURIComponent(p.genus)}`);
 	await row.getByRole('button', { name: 'List', exact: true }).click();
 	await expect(row.getByRole('button', { name: 'Unlist' })).toBeVisible();
 	expect((await visitor.goto(`/plants/${p.slug}`))?.status()).toBe(200);
+	await expect(visitor.getByText('This plant is not currently listed.')).toHaveCount(0);
 	await visitor.close();
 });
 
-test('an unlisted plant is hidden from visitors', async ({ browser }) => {
+test('an unlisted plant is shown by its URL, and its old permalink redirects', async ({ browser }) => {
+	const slug = info.unlistedPlant.slug;
 	const visitor = await browser.newPage();
-	expect((await visitor.goto(`/plants/${info.unlistedSlug}`))?.status()).toBe(404);
-	expect((await visitor.request.get(`/plant/${info.unlistedSlug}`, { maxRedirects: 0 })).status()).toBe(404);
+	expect((await visitor.goto(`/plants/${slug}`))?.status()).toBe(200);
+	await expect(visitor.getByText('This plant is not currently listed.')).toBeVisible();
+	const res = await visitor.request.get(`/plant/${slug}`, { maxRedirects: 0 });
+	expect(res.status()).toBe(301);
+	expect(new URL(res.headers().location, 'http://x').pathname).toBe(`/plants/${slug}`);
 	await visitor.close();
+});
+
+test('a deleted plant is 404 for visitors; an admin sees it and can undelete it', async ({ browser }) => {
+	const p = info.unlistedPlant;
+	await page.goto(`/admin/plants?q=${encodeURIComponent(p.genus)}`);
+	const row = page.locator('.plant').filter({ has: page.locator('.plantid-box', { hasText: new RegExp(`^${p.plantId}$`) }) });
+	page.once('dialog', (d) => d.accept());
+	await row.getByRole('button', { name: 'Delete Plant' }).click();
+	await expect(page.getByText(`Deleted ${p.genus} ${p.species} (${p.plantId}).`)).toBeVisible();
+
+	const visitor = await browser.newPage();
+	expect((await visitor.goto(`/plants/${p.slug}`))?.status()).toBe(404);
+	expect((await visitor.request.get(`/plant/${p.slug}`, { maxRedirects: 0 })).status()).toBe(404);
+
+	await page.goto(`/plants/${p.slug}`);
+	await expect(page.getByText('This plant is deleted.')).toBeVisible();
+	await page.getByRole('button', { name: 'Undelete' }).click();
+	await expect(page.getByText('This plant is not currently listed.')).toBeVisible();
+	await expect(page).toHaveURL(new RegExp(`/plants/${p.slug}$`));
+
+	expect((await visitor.goto(`/plants/${p.slug}`))?.status()).toBe(200);
+	await visitor.close();
+});
+
+test('the Deleted filter lists deleted plants, which can be undeleted there', async () => {
+	const p = info.unlistedPlant;
+	const q = `q=${encodeURIComponent(p.genus)}`;
+	const rowOf = () => page.locator('.plant').filter({ has: page.locator('.plantid-box', { hasText: new RegExp(`^${p.plantId}$`) }) });
+
+	await page.goto(`/admin/plants?${q}`);
+	page.once('dialog', (d) => d.accept());
+	await rowOf().getByRole('button', { name: 'Delete Plant' }).click();
+	await expect(rowOf()).toHaveCount(0);
+
+	await page.goto(`/admin/plants?${q}&deleted=1`);
+	await expect(page.getByLabel('Deleted:')).toBeChecked();
+	await expect(rowOf().getByText('Deleted', { exact: true })).toBeVisible();
+	await expect(rowOf().getByRole('link', { name: 'Edit Plant' })).toHaveCount(0);
+	await rowOf().getByRole('button', { name: 'Undelete Plant' }).click();
+	await expect(page.getByText(`Undeleted ${p.genus} ${p.species} (${p.plantId}). It is not listed.`)).toBeVisible();
+	await expect(rowOf()).toHaveCount(0);
+
+	// Back in the normal list, unlisted. Clear the remembered filter for later tests.
+	await page.goto(`/admin/plants?${q}`);
+	await expect(rowOf().getByRole('button', { name: 'List', exact: true })).toBeVisible();
+	await page.goto('/admin/plants?clear=1');
 });
 
 test('add a calendar event; it shows on the calendar and home page', async ({ browser }) => {

@@ -62,6 +62,7 @@
 		<input type="text" name="flag" value={q.flag} placeholder="Flag" aria-label="Flag" maxlength="2" size="2" />
 		<label>Listed: <input type="checkbox" name="listed" value="1" checked={q.listedOnly} /></label>
 		<label>NWN: <input type="checkbox" name="nwn" value="1" checked={q.nwNativeOnly} /></label>
+		<label>Deleted: <input type="checkbox" name="deleted" value="1" checked={q.deletedOnly} /></label>
 		<label>Recent: <input type="checkbox" name="recent" value="1" checked={q.recentFirst} /></label>
 		<span><button type="submit" class="link">Go</button>&nbsp;-&nbsp;<a href="/admin/plants?clear=1">Cancel</a></span>
 	</form>
@@ -77,9 +78,11 @@
 {/if}
 
 {#each data.plants as p (p.plantId)}
-	<div class="plant" class:listed={p.isListed}>
+	<div class="plant" class:listed={p.isListed} class:deleted={p.isDeleted}>
 		<div class="status-box">
-			{#if p.isFeatured}
+			{#if p.isDeleted}
+				<span class="deleted-label">Deleted</span>
+			{:else if p.isFeatured}
 				<span class="featured">Featured</span>
 			{:else}
 				{#if p.isListed}
@@ -115,34 +118,46 @@
 			<div class="description">Picture Location: {p.pictureLocation || 'none'}</div>
 			<div class="description">
 				{p.bigPicCount || 'No'} big picture{p.bigPicCount === 1 ? '' : 's'}.
-				<i class="fas fa-caret-right" aria-hidden="true"></i>
-				<a href="/admin/plants/{p.plantId}/pictures{data.search ? `?back=${encodeURIComponent(data.search)}` : ''}"
-					>Edit Pictures</a
-				>
+				{#if !p.isDeleted}
+					<i class="fas fa-caret-right" aria-hidden="true"></i>
+					<a href="/admin/plants/{p.plantId}/pictures{data.search ? `?back=${encodeURIComponent(data.search)}` : ''}"
+						>Edit Pictures</a
+					>
+				{/if}
 				<i class="fas fa-caret-right" aria-hidden="true"></i>
 				<a href="/plants/{p.slug}" target="_blank">Permalink</a>
 			</div>
 			<div class="extra">Last update: {p.lastUpdateFormatted}. Flag: {p.flag || 'none'}.</div>
-			<div class="edit">
-				<i class="fas fa-caret-right" aria-hidden="true"></i>
-				<a href={href(`edit=${p.plantId}`)} data-sveltekit-reset="false">Edit Plant</a>
-				<span class="spacer" aria-hidden="true">
-					<i class="fas fa-caret-right"></i>
-					<i class="fas fa-caret-right"></i>
-					<i class="fas fa-caret-right"></i>
-				</span>
-				<form
-					method="POST"
-					action={act('delete')}
-					class="inline-form"
-					use:enhance={({ cancel }) => {
-						if (!confirm(`Delete ${p.genus} ${p.species} (${p.plantId})?`)) cancel();
-					}}
-				>
-					<input type="hidden" name="plantId" value={p.plantId} />
-					<button type="submit" class="link">Delete Plant</button>
-				</form>
-			</div>
+			{#if p.isDeleted}
+				<div class="edit">
+					<i class="fas fa-caret-right" aria-hidden="true"></i>
+					<form method="POST" action={act('undelete')} class="inline-form" use:enhance>
+						<input type="hidden" name="plantId" value={p.plantId} />
+						<button type="submit" class="link">Undelete Plant</button>
+					</form>
+				</div>
+			{:else}
+				<div class="edit">
+					<i class="fas fa-caret-right" aria-hidden="true"></i>
+					<a href={href(`edit=${p.plantId}`)} data-sveltekit-reset="false">Edit Plant</a>
+					<span class="spacer" aria-hidden="true">
+						<i class="fas fa-caret-right"></i>
+						<i class="fas fa-caret-right"></i>
+						<i class="fas fa-caret-right"></i>
+					</span>
+					<form
+						method="POST"
+						action={act('delete')}
+						class="inline-form"
+						use:enhance={({ cancel }) => {
+							if (!confirm(`Delete ${p.genus} ${p.species} (${p.plantId})?`)) cancel();
+						}}
+					>
+						<input type="hidden" name="plantId" value={p.plantId} />
+						<button type="submit" class="link">Delete Plant</button>
+					</form>
+				</div>
+			{/if}
 		</div>
 	</div>
 {:else}
@@ -295,6 +310,15 @@
 
 	.listed {
 		background-color: rgb(247, 255, 247);
+	}
+
+	.deleted {
+		background-color: var(--error-secondary);
+
+		.deleted-label {
+			font-style: italic;
+			font-weight: bold;
+		}
 	}
 
 	.none {
