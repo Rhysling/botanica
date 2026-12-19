@@ -53,7 +53,12 @@
 			<figcaption>None</figcaption>
 		</figure>
 	{/if}
-	<PictureDrop action={act('upload')} type="sm" label="Drop new small picture here or click to search for file." />
+	<PictureDrop
+		action={act('upload')}
+		type="sm"
+		label="Drop new small picture here or click to search for file."
+		maxMb={data.maxMb}
+	/>
 </div>
 
 <h3>Big Pictures</h3>
@@ -78,7 +83,12 @@
 			</figcaption>
 		</figure>
 	{/each}
-	<PictureDrop action={act('upload')} type="lg" label="Drop new big picture here or click to search for file." />
+	<PictureDrop
+		action={act('upload')}
+		type="lg"
+		label="Drop new big picture here or click to search for file."
+		maxMb={data.maxMb}
+	/>
 </div>
 
 <p class="note">

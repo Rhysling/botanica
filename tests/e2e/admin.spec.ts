@@ -303,6 +303,22 @@ test('pictures: upload a big picture, then delete it', async () => {
 	await expect(page.getByRole('alert')).toBeVisible();
 	await expect(gallery).toHaveCount(before + 1);
 
+	// Too big: refused before uploading, with a message; the page stays put.
+	const tooBig = new Promise<string>((resolve) =>
+		page.once('dialog', (d) => {
+			resolve(d.message());
+			void d.accept();
+		})
+	);
+	await page
+		.locator('form.drop')
+		.last()
+		.locator('input[type="file"]')
+		.setInputFiles({ name: 'huge.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(15 * 1024 * 1024 + 1) });
+	expect(await tooBig).toMatch(/^That file is too big/);
+	await expect(page.getByRole('heading', { name: 'Big Pictures' })).toBeVisible();
+	await expect(gallery).toHaveCount(before + 1);
+
 	page.once('dialog', (d) => d.accept());
 	await page
 		.locator('h3:has-text("Big Pictures") + .gallery figure')

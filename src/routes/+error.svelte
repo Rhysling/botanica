@@ -5,6 +5,8 @@
 <div class="notice">
 	{#if page.status === 404}
 		{page.error?.message === 'Plant not found.' ? 'Plant not found.' : 'Page not found.'}
+	{:else if page.status === 413}
+		That upload is too big.
 	{:else}
 		Something went wrong.
 	{/if}

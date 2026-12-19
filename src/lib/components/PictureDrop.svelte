@@ -3,18 +3,26 @@
 	// `action` with fields `type` and `file`. Without JavaScript it is a plain file input + button.
 	import { enhance } from '$app/forms';
 
-	let { action, type, label }: { action: string; type: 'sm' | 'lg'; label: string } = $props();
+	// `maxMb`: the largest file the server takes; bigger ones are refused here, before uploading.
+	let { action, type, label, maxMb }: { action: string; type: 'sm' | 'lg'; label: string; maxMb: number } = $props();
 
 	let form: HTMLFormElement | undefined = $state();
 	let input: HTMLInputElement | undefined = $state();
 	let over = $state(false);
 	let busy = $state(false);
 
+	const tooBig = $derived(`That file is too big (most is ${maxMb} MB).`);
+
 	function send(files: FileList | null | undefined) {
 		if (!files?.length || !input || !form) return;
 		const f = files[0];
 		if (!/\.jpe?g$/i.test(f.name) && f.type !== 'image/jpeg') {
 			alert("Can only take 'jpg' or 'jpeg' files.");
+			input.value = '';
+			return;
+		}
+		if (f.size > maxMb * 1024 * 1024) {
+			alert(tooBig);
 			input.value = '';
 			return;
 		}
@@ -37,8 +45,15 @@
 	class:busy
 	use:enhance={() => {
 		busy = true;
-		return async ({ update }) => {
-			await update();
+		return async ({ result, update }) => {
+			// The server's body limit (BODY_SIZE_LIMIT) answers 413 before the action runs: say so
+			// here rather than leave the page for the error page.
+			if (result.type === 'error' && result.status === 413) {
+				alert(tooBig);
+				if (input) input.value = '';
+			} else {
+				await update();
+			}
 			busy = false;
 		};
 	}}

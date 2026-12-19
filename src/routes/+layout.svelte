@@ -16,7 +16,7 @@
 	const meta = $derived(page.data as PageMeta);
 
 	const isHome = $derived(page.url.pathname === '/');
-	const heading = $derived(meta.title ?? (page.error ? 'Not Found' : ''));
+	const heading = $derived(meta.title ?? (page.error ? (page.status === 404 ? 'Not Found' : 'Error') : ''));
 	const docTitle = $derived(meta.docTitle ?? (heading ? `Botanica - ${heading}` : 'Botanica'));
 </script>
 
