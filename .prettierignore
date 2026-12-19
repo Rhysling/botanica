@@ -1,0 +1,17 @@
+# Generated, local or not ours
+build/
+dist/
+.svelte-kit/
+node_modules/
+package-lock.json
+data/
+public/
+static/
+secrets/
+.e2e/
+test-results/
+playwright-report/
+.claude/
+
+# Email HTML: reformatting can change how the email renders
+src/lib/server/email/*.html
