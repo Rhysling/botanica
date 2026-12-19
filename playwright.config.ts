@@ -41,6 +41,8 @@ export default defineConfig({
 					PICS_DIR: '.e2e/plantpics',
 					SITE_URL: 'https://botanicaplants.com',
 					STORE_ENABLED: 'false',
+					// As on Fly (fly.toml): adapter-node refuses bodies over 512 KB by default, and pictures are bigger.
+					BODY_SIZE_LIMIT: '16M',
 					// No email is sent and nothing is backed up during tests.
 					MAILGUN_API_KEY: '',
 					BUCKET_NAME: '',
