@@ -35,6 +35,7 @@ Deploy: `fly deploy --ha=false` (exactly one machine: SQLite and the volume are 
 ## SvelteKit 3 specifics
 
 This is SvelteKit 3, not 2; check the docs rather than assuming 2.x APIs.
+
 - Environment variables are declared in `src/env.ts` (`defineEnvVars`) and imported from `$app/env/private`. `$app/env` gives `building`, `dev`, `version`. Add new settings to `src/env.ts` and `.env.example`, and to `fly.toml` `[env]` or `fly secrets`.
 - Hooks types (`Handle`, `ServerInit`) come from `@sveltejs/kit/hooks`; `SubmitFunction` from `$app/forms`.
 - `goto` takes `reset: false` (instead of `noScroll`/`keepFocus`) and `refreshAll` (instead of `invalidateAll`). Links use `data-sveltekit-reset="false"`.

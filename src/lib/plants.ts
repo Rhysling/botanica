@@ -56,8 +56,7 @@ export function lineSplit(genusIn: string, speciesIn: string): [string, string] 
 		}
 
 		const fl = firstWord.length;
-		if ((sl > 25 && gl + fl < 28) || gl + fl < 23)
-			return [`${genus} ${firstWord}`, species.slice(ix).trim()];
+		if ((sl > 25 && gl + fl < 28) || gl + fl < 23) return [`${genus} ${firstWord}`, species.slice(ix).trim()];
 	}
 
 	return [genus, species];

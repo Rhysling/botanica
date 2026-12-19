@@ -148,16 +148,14 @@ export function findPlantsForAdmin(q: PlantAdminQuery, perPage: number): { plant
 
 export function getPlantForAdmin(plantId: number): AdminPlant | undefined {
 	const row = getDb().prepare('SELECT * FROM Plants WHERE PlantId = ? AND IsDeleted = 0').get(plantId) as
-		| PlantRow
-		| undefined;
+		PlantRow | undefined;
 	return row && toAdminPlant(row);
 }
 
 /** Any non-deleted plant by slug (admins may preview unlisted plants). */
 export function plantIdBySlugForAdmin(slug: string): number | undefined {
 	return getDb().prepare('SELECT PlantId FROM Plants WHERE Slug = ? AND IsDeleted = 0').pluck().get(slug) as
-		| number
-		| undefined;
+		number | undefined;
 }
 
 export type PlantInput = {
@@ -176,7 +174,10 @@ export type PlantInput = {
 
 /** Read and check the edit form. Returns the values and any errors by field. */
 export function readPlantForm(form: FormData): { values: PlantInput; errors: Record<string, string> } {
-	const s = (k: string, max: number) => String(form.get(k) ?? '').trim().slice(0, max);
+	const s = (k: string, max: number) =>
+		String(form.get(k) ?? '')
+			.trim()
+			.slice(0, max);
 	const values: PlantInput = {
 		genus: s('genus', 200),
 		species: s('species', 200),
@@ -279,7 +280,8 @@ export function setFeatured(plantId: number, featured: boolean): void {
 	const db = getDb();
 	db.transaction(() => {
 		db.prepare('UPDATE Plants SET IsFeatured = 0 WHERE IsFeatured = 1').run();
-		if (featured) db.prepare('UPDATE Plants SET IsFeatured = 1 WHERE PlantId = ? AND IsListed = 1 AND IsDeleted = 0').run(plantId);
+		if (featured)
+			db.prepare('UPDATE Plants SET IsFeatured = 1 WHERE PlantId = ? AND IsListed = 1 AND IsDeleted = 0').run(plantId);
 	})();
 }
 

@@ -56,15 +56,15 @@ See [docs/restore.md](docs/restore.md): what is backed up, how to check it, and 
 
 ## Layout
 
-| Path | What |
-|---|---|
-| `src/routes/` | Pages, form actions and endpoints. Admin pages are under `admin/`. |
-| `src/lib/server/` | Database, auth, email, pictures and backups: all server-side code. |
-| `src/lib/components/` | Svelte components. |
-| `src/app.css`, `src/lib/admin.css` | Styles (plain CSS). |
-| `src/env.ts` | Every setting the app reads, with its default. |
-| `static/` | Fonts, images, icons. |
-| `scripts/` | `set-password`, `pics:sync`. |
-| `tests/e2e/` | Playwright tests. |
-| `deploy/`, `Dockerfile`, `fly.toml` | The Fly machine: start script, Litestream config. |
-| `MIGRATION.md` | How the site moved off Azure and the .NET API in December 2026. |
+| Path                                | What                                                               |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| `src/routes/`                       | Pages, form actions and endpoints. Admin pages are under `admin/`. |
+| `src/lib/server/`                   | Database, auth, email, pictures and backups: all server-side code. |
+| `src/lib/components/`               | Svelte components.                                                 |
+| `src/app.css`, `src/lib/admin.css`  | Styles (plain CSS).                                                |
+| `src/env.ts`                        | Every setting the app reads, with its default.                     |
+| `static/`                           | Fonts, images, icons.                                              |
+| `scripts/`                          | `set-password`, `pics:sync`.                                       |
+| `tests/e2e/`                        | Playwright tests.                                                  |
+| `deploy/`, `Dockerfile`, `fly.toml` | The Fly machine: start script, Litestream config.                  |
+| `MIGRATION.md`                      | How the site moved off Azure and the .NET API in December 2026.    |

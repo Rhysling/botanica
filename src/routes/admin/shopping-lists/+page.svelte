@@ -26,7 +26,12 @@
 		<div>Emailed: {d.emailedFormatted}</div>
 		<div>
 			List is {d.isClosed ? 'closed' : 'open'}. --
-			<form method="POST" action="?{[base, `list=${d.wlId}`, '/closed'].filter(Boolean).join('&')}" class="inline-form" use:enhance>
+			<form
+				method="POST"
+				action="?{[base, `list=${d.wlId}`, '/closed'].filter(Boolean).join('&')}"
+				class="inline-form"
+				use:enhance
+			>
 				<input type="hidden" name="wlId" value={d.wlId} />
 				<input type="hidden" name="value" value={d.isClosed ? '0' : '1'} />
 				<button type="submit" class="link">{d.isClosed ? 'Open' : 'Close'} the List</button>
@@ -77,8 +82,8 @@
 	<div class="admin-bar">
 		<form method="GET" action="/admin/shopping-lists">
 			<input type="hidden" name="closed" value="0" disabled={data.includeClosed ? undefined : true} />
-			<label
-				>Incl closed:
+			<label>
+				Incl closed:
 				<input
 					type="checkbox"
 					checked={data.includeClosed}
@@ -88,8 +93,8 @@
 						if (hidden) hidden.disabled = e.currentTarget.checked;
 						f?.requestSubmit();
 					}}
-				/></label
-			>
+				/>
+			</label>
 		</form>
 	</div>
 

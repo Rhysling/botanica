@@ -25,16 +25,16 @@
 
 <div class="admin-bar">
 	<form method="GET" action="/admin/calendar">
-		<label
-			>Future only:
+		<label>
+			Future only:
 			<input
 				type="checkbox"
 				name="future"
 				value="1"
 				checked={data.futureOnly}
 				onchange={(e) => e.currentTarget.form?.requestSubmit()}
-			/></label
-		>
+			/>
+		</label>
 		<noscript><button type="submit" class="link">Go</button></noscript>
 	</form>
 	<div class="pager">
@@ -68,7 +68,11 @@
 {#if data.editing}
 	<AdminDialog title="Add / Edit Calendar Item" closeHref={href()}>
 		{#key editId}
-			<form method="POST" action="?{[base, `edit=${editId}`, '/save'].filter(Boolean).join('&')}" use:enhance={keepScroll}>
+			<form
+				method="POST"
+				action="?{[base, `edit=${editId}`, '/save'].filter(Boolean).join('&')}"
+				use:enhance={keepScroll}
+			>
 				<input type="hidden" name="itemId" value={editId} />
 				{#if errors.form}<p class="error-box">{errors.form}</p>{/if}
 				<div class="entry">
@@ -77,7 +81,15 @@
 				</div>
 				<div class="entry sm">
 					<label for="beginDate" class="label">Begin Date</label>
-					<input id="beginDate" name="beginDate" type="date" value={v.beginDate} required min="2000-01-01" max="2050-01-01" />
+					<input
+						id="beginDate"
+						name="beginDate"
+						type="date"
+						value={v.beginDate}
+						required
+						min="2000-01-01"
+						max="2050-01-01"
+					/>
 					{#if errors.beginDate}<span class="error">{errors.beginDate}</span>{/if}
 				</div>
 				<div class="entry sm">

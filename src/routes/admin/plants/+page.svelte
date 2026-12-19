@@ -29,19 +29,20 @@
 	// After a failed save, show what was entered.
 	const failed = $derived(form && 'values' in form && String(form.plantId || 'new') === editId ? form : null);
 	const v = $derived(
-		failed?.values ?? (data.editing && data.editing !== 'new' ? data.editing : null) ?? {
-			genus: '',
-			species: '',
-			family: '',
-			description: '',
-			notes: '',
-			plantSize: '',
-			plantType: '',
-			plantZone: '',
-			pictureLocation: '',
-			isNwNative: false,
-			flag: ''
-		}
+		failed?.values ??
+			(data.editing && data.editing !== 'new' ? data.editing : null) ?? {
+				genus: '',
+				species: '',
+				family: '',
+				description: '',
+				notes: '',
+				plantSize: '',
+				plantType: '',
+				plantZone: '',
+				pictureLocation: '',
+				isNwNative: false,
+				flag: ''
+			}
 	);
 	const errors: Record<string, string> = $derived(failed?.errors ?? {});
 	const message = $derived(form && 'message' in form ? form.message : '');
@@ -120,9 +121,9 @@
 				{p.bigPicCount || 'No'} big picture{p.bigPicCount === 1 ? '' : 's'}.
 				{#if !p.isDeleted}
 					<i class="fas fa-caret-right" aria-hidden="true"></i>
-					<a href="/admin/plants/{p.plantId}/pictures{data.search ? `?back=${encodeURIComponent(data.search)}` : ''}"
-						>Edit Pictures</a
-					>
+					<a href="/admin/plants/{p.plantId}/pictures{data.search ? `?back=${encodeURIComponent(data.search)}` : ''}">
+						Edit Pictures
+					</a>
 				{/if}
 				<i class="fas fa-caret-right" aria-hidden="true"></i>
 				<a href="/plants/{p.slug}" target="_blank">Permalink</a>
@@ -217,7 +218,9 @@
 					<input id="pictureLocation" name="pictureLocation" type="text" value={v.pictureLocation} maxlength="500" />
 				</div>
 				<div class="entry check">
-					<label><input type="checkbox" name="isNwNative" checked={v.isNwNative} /> <strong>Is NW Native</strong></label>
+					<label>
+						<input type="checkbox" name="isNwNative" checked={v.isNwNative} /> <strong>Is NW Native</strong>
+					</label>
 				</div>
 				<div class="entry xs">
 					<label for="flag" class="label">Flag</label>

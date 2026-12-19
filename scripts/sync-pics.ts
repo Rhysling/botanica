@@ -24,9 +24,7 @@ const { values: args } = parseArgs({
 	}
 });
 
-const dir = path.resolve(
-	args.dir ?? process.env.PICS_DIR ?? path.join(process.env.DATA_DIR || './data', 'plantpics')
-);
+const dir = path.resolve(args.dir ?? process.env.PICS_DIR ?? path.join(process.env.DATA_DIR || './data', 'plantpics'));
 const target = backupTargetFrom(process.env);
 if (!target) {
 	console.error('Set BUCKET_NAME (and the AWS_* variables) or BACKUP_DIR.');
@@ -40,7 +38,9 @@ if (args.restore) {
 	console.log(`Restored ${n} pictures from ${target.name} to ${dir}${note}.`);
 } else {
 	const r = await syncPics(dir, target, { dryRun });
-	console.log(`Synced ${dir} to ${target.name}${note}: ${r.uploaded} copied, ${r.failed} failed, ${r.remoteOnly} only in the backup.`);
+	console.log(
+		`Synced ${dir} to ${target.name}${note}: ${r.uploaded} copied, ${r.failed} failed, ${r.remoteOnly} only in the backup.`
+	);
 	if (r.firstError) console.log(`First error: ${r.firstError}`);
 	if (r.failed) process.exit(1);
 }

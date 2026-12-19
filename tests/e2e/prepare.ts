@@ -35,7 +35,9 @@ const copy = (name: string) => {
 };
 
 const listed = db
-	.prepare('SELECT PlantId, Genus, Species, Slug, Pics FROM vwListedPlants ORDER BY Genus COLLATE NOCASE, Species COLLATE NOCASE')
+	.prepare(
+		'SELECT PlantId, Genus, Species, Slug, Pics FROM vwListedPlants ORDER BY Genus COLLATE NOCASE, Species COLLATE NOCASE'
+	)
 	.all() as { PlantId: number; Genus: string; Species: string; Slug: string; Pics: string }[];
 if (listed.length < 2) throw new Error(`${srcDb} has fewer than two listed plants.`);
 
@@ -44,14 +46,24 @@ let bigPlant: (typeof listed)[number] | undefined;
 for (const p of listed) {
 	const pics = JSON.parse(p.Pics || '[]') as Pic[];
 	for (const pic of pics.filter((x) => x.picId === 0)) copy(file(p.PlantId, pic));
-	if (!bigPlant && pics.some((x) => x.picId > 0) && pics.every((x) => fs.existsSync(path.join(srcPics, file(p.PlantId, x))))) {
+	if (
+		!bigPlant &&
+		pics.some((x) => x.picId > 0) &&
+		pics.every((x) => fs.existsSync(path.join(srcPics, file(p.PlantId, x))))
+	) {
 		bigPlant = p;
 		for (const pic of pics) copy(file(p.PlantId, pic));
 	}
 }
 if (!bigPlant) throw new Error(`No listed plant has large pictures in ${srcPics}.`);
 const uploadFile = path.resolve(root, 'upload.jpg');
-fs.copyFileSync(path.join(picsDir, fs.readdirSync(picsDir).find((f) => f.startsWith(`p${String(bigPlant.PlantId).padStart(4, '0')}_`))!), uploadFile);
+fs.copyFileSync(
+	path.join(
+		picsDir,
+		fs.readdirSync(picsDir).find((f) => f.startsWith(`p${String(bigPlant.PlantId).padStart(4, '0')}_`))!
+	),
+	uploadFile
+);
 
 // A listed plant for the admin edits (not the one the picture tests use).
 const editPlant = listed.find((p) => p.PlantId !== bigPlant.PlantId)!;
@@ -74,8 +86,18 @@ fs.writeFileSync(
 			adminEmail,
 			adminPassword,
 			bigPlant: { plantId: bigPlant.PlantId, slug: bigPlant.Slug, genus: bigPlant.Genus },
-			editPlant: { plantId: editPlant.PlantId, slug: editPlant.Slug, genus: editPlant.Genus, species: editPlant.Species },
-			unlistedPlant: { plantId: unlisted.PlantId, slug: unlisted.Slug, genus: unlisted.Genus, species: unlisted.Species },
+			editPlant: {
+				plantId: editPlant.PlantId,
+				slug: editPlant.Slug,
+				genus: editPlant.Genus,
+				species: editPlant.Species
+			},
+			unlistedPlant: {
+				plantId: unlisted.PlantId,
+				slug: unlisted.Slug,
+				genus: unlisted.Genus,
+				species: unlisted.Species
+			},
 			uploadFile
 		},
 		null,

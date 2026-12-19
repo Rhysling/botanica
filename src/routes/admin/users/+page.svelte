@@ -29,9 +29,9 @@
 </script>
 
 {#snippet sortLink(col: string, label: string)}
-	<a href={sortHref(col)} data-sveltekit-reset="false"
-		>{label}{#if col === data.sort}<span aria-hidden="true">{data.desc ? ' ▼' : ' ▲'}</span>{/if}</a
-	>
+	<a href={sortHref(col)} data-sveltekit-reset="false">
+		{label}{#if col === data.sort}<span aria-hidden="true">{data.desc ? ' ▼' : ' ▲'}</span>{/if}
+	</a>
 {/snippet}
 
 <div class="admin-bar">
@@ -52,7 +52,8 @@
 				<th scope="col" aria-sort={ariaSort(col)}>{@render sortLink(col, label)}</th>
 			{/each}
 			<th scope="col" class="num">
-				{#each counts as [col, label], i (col)}{#if i}&nbsp;/ {/if}{@render sortLink(col, label)}{/each}
+				{#each counts as [col, label], i (col)}{#if i}&nbsp;/
+					{/if}{@render sortLink(col, label)}{/each}
 			</th>
 		</tr>
 	</thead>

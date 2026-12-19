@@ -46,12 +46,11 @@
 			<div class="card-shop">
 				<div class="t1">Shop Online!</div>
 				<div class="t2">
-					<strong>Botanica Plants</strong> are now available for pickup in the Wallingford neighborhood (Seattle,
-					WA).
+					<strong>Botanica Plants</strong> are now available for pickup in the Wallingford neighborhood (Seattle, WA).
 				</div>
 				<div>
-					Create your &quot;shopping list&quot; here. We will prepare your order, coordinate with you on any
-					changes or adjustments, and let you know when it is ready for pickup.
+					Create your &quot;shopping list&quot; here. We will prepare your order, coordinate with you on any changes or
+					adjustments, and let you know when it is ready for pickup.
 				</div>
 				<a href="/shopping-list">Start your plant shopping list...</a>
 			</div>

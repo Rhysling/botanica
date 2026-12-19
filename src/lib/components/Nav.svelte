@@ -85,16 +85,24 @@
 					</button>
 					<div class="dropdown-content">
 						{#each item.children as c (c.href)}
-							<a href={c.href} class:selected={isSelected(c.href)} aria-current={isSelected(c.href) ? 'page' : undefined}
-								>{c.label}</a
+							<a
+								href={c.href}
+								class:selected={isSelected(c.href)}
+								aria-current={isSelected(c.href) ? 'page' : undefined}
 							>
+								{c.label}
+							</a>
 						{/each}
 					</div>
 				</div>
 			{:else}
-				<a href={item.href} class:selected={isSelected(item.href)} aria-current={isSelected(item.href) ? 'page' : undefined}
-					>{item.label}</a
+				<a
+					href={item.href}
+					class:selected={isSelected(item.href)}
+					aria-current={isSelected(item.href) ? 'page' : undefined}
 				>
+					{item.label}
+				</a>
 			{/if}
 		{/each}
 	</nav>

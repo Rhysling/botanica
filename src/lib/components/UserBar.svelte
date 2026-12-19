@@ -16,9 +16,9 @@
 	<div>
 		{#if storeEnabled}
 			{#if user}
-				<a href="/shopping-list"
-					>{listCount > 0 ? `Your list has ${listCount} item${listCount === 1 ? '' : 's'}` : 'Start your shopping list'}</a
-				>
+				<a href="/shopping-list">
+					{listCount > 0 ? `Your list has ${listCount} item${listCount === 1 ? '' : 's'}` : 'Start your shopping list'}
+				</a>
 			{:else}
 				Shop online for pickup. <a href="/shopping-list">Learn more...</a>
 			{/if}

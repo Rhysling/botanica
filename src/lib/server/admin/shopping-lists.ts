@@ -63,9 +63,7 @@ export function getShoppingList(wlId: number): ListDetail | undefined {
 	if (!sum) return undefined;
 
 	const rows = db
-		.prepare(
-			`SELECT * FROM vwShoppingListItems WHERE WlId = ? ORDER BY PlantName COLLATE NOCASE, SortOrder`
-		)
+		.prepare(`SELECT * FROM vwShoppingListItems WHERE WlId = ? ORDER BY PlantName COLLATE NOCASE, SortOrder`)
 		.all(wlId) as {
 		PlantId: number;
 		PlantName: string;
@@ -85,7 +83,13 @@ export function getShoppingList(wlId: number): ListDetail | undefined {
 		if (!r.CurrentPrice) notes.push('No current price.');
 		if (r.CurrentPrice && r.Price !== r.CurrentPrice) notes.push(`Current price is $${r.CurrentPrice.toFixed(2)}.`);
 		if (!r.IsCurrentlyAvailable) notes.push('Not currently available.');
-		p.items.push({ potSizeId: r.PotSizeId, potDescription: r.PotDescription, qty: r.Qty, price: r.Price, notes: notes.join(' ') });
+		p.items.push({
+			potSizeId: r.PotSizeId,
+			potDescription: r.PotDescription,
+			qty: r.Qty,
+			price: r.Price,
+			notes: notes.join(' ')
+		});
 	}
 
 	return {
@@ -97,5 +101,7 @@ export function getShoppingList(wlId: number): ListDetail | undefined {
 }
 
 export function setListClosed(wlId: number, closed: boolean): void {
-	getDb().prepare('UPDATE WishLists SET IsClosed = ? WHERE WlId = ?').run(closed ? 1 : 0, wlId);
+	getDb()
+		.prepare('UPDATE WishLists SET IsClosed = ? WHERE WlId = ?')
+		.run(closed ? 1 : 0, wlId);
 }

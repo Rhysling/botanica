@@ -88,7 +88,13 @@ export function shoppingListEmail(input: ListEmailInput) {
 	for (const [plant, pots] of groups) {
 		t.push(plant);
 		for (const p of pots) {
-			t.push('  ' + p.potDescription.padEnd(25) + n0(p.qty).padStart(5) + n2(p.price).padStart(7) + n2(p.price * p.qty).padStart(9));
+			t.push(
+				'  ' +
+					p.potDescription.padEnd(25) +
+					n0(p.qty).padStart(5) +
+					n2(p.price).padStart(7) +
+					n2(p.price * p.qty).padStart(9)
+			);
 		}
 		t.push('');
 	}

@@ -59,8 +59,7 @@ export type PriceCell = {
 export function getPriceMatrix(plantId: number): { name: string; cells: PriceCell[] } | undefined {
 	const db = getDb();
 	const plant = db.prepare('SELECT Genus, Species FROM Plants WHERE PlantId = ? AND IsDeleted = 0').get(plantId) as
-		| { Genus: string; Species: string }
-		| undefined;
+		{ Genus: string; Species: string } | undefined;
 	if (!plant) return undefined;
 
 	const rows = db
@@ -71,7 +70,13 @@ export function getPriceMatrix(plantId: number): { name: string; cells: PriceCel
 			 LEFT OUTER JOIN PlantPrices pp ON (pp.PotSizeId = ps.Id AND pp.PlantId = ?)
 			 ORDER BY ps.SortOrder`
 		)
-		.all(plantId) as { potSizeId: number; potDescription: string; potShorthand: string; price: number | null; isAvailable: number }[];
+		.all(plantId) as {
+		potSizeId: number;
+		potDescription: string;
+		potShorthand: string;
+		price: number | null;
+		isAvailable: number;
+	}[];
 
 	return {
 		name: `${plant.Genus} ${plant.Species}`,
@@ -92,7 +97,10 @@ export function priceProblem(s: string): string {
 }
 
 /** Replace all of a plant's prices. Rows without a price are dropped (as before). */
-export function savePriceMatrix(plantId: number, cells: { potSizeId: number; price: string; isAvailable: boolean }[]): void {
+export function savePriceMatrix(
+	plantId: number,
+	cells: { potSizeId: number; price: string; isAvailable: boolean }[]
+): void {
 	const db = getDb();
 	const insert = db.prepare('INSERT INTO PlantPrices (PlantId, PotSizeId, Price, IsAvailable) VALUES (?, ?, ?, ?)');
 	db.transaction(() => {

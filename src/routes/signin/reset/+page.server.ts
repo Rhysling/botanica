@@ -21,7 +21,8 @@ export const actions: Actions = {
 		if (problem) return fail(400, { error: problem });
 
 		const userId = consumeResetToken(token, await hashPassword(pw));
-		if (userId === undefined) return fail(400, { error: 'This link has expired or was already used. Ask for a new one.' });
+		if (userId === undefined)
+			return fail(400, { error: 'This link has expired or was already used. Ask for a new one.' });
 
 		const user = findUserById(userId);
 		if (user) recordLogin(user.Email, '', user);

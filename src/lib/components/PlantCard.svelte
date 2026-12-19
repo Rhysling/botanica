@@ -31,7 +31,9 @@
 		{#if plant.availability}
 			<div class="availability">
 				<span>Availability:</span>
-				{#if listHref}<a href={listHref} title="Go to Shopping List">{plant.availability}</a>{:else}{plant.availability}{/if}
+				{#if listHref}<a href={listHref} title="Go to Shopping List">
+						{plant.availability}
+					</a>{:else}{plant.availability}{/if}
 			</div>
 		{/if}
 	</div>

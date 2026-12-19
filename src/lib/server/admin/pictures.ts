@@ -36,9 +36,7 @@ function readPics(json: string | null): StoredPic[] {
 }
 
 function writePics(plantId: number, pics: StoredPic[]): void {
-	const out = pics
-		.map((p) => ({ picId: p.picId, key: p.key, pvt: p.pvt ?? 0 }))
-		.sort((a, b) => a.picId - b.picId);
+	const out = pics.map((p) => ({ picId: p.picId, key: p.key, pvt: p.pvt ?? 0 })).sort((a, b) => a.picId - b.picId);
 	getDb()
 		.prepare('UPDATE Plants SET Pics = ?, LastUpdate = ? WHERE PlantId = ?')
 		.run(JSON.stringify(out), nowDb(), plantId);
@@ -46,8 +44,7 @@ function writePics(plantId: number, pics: StoredPic[]): void {
 
 function plantPics(plantId: number): StoredPic[] | undefined {
 	const row = getDb().prepare('SELECT Pics FROM Plants WHERE PlantId = ? AND IsDeleted = 0').get(plantId) as
-		| { Pics: string }
-		| undefined;
+		{ Pics: string } | undefined;
 	return row && readPics(row.Pics);
 }
 
@@ -132,7 +129,9 @@ const orphanDir = () => path.join(config.picsDir, 'orphans');
 
 /** Compare the pictures folder with Plants.Pics (all plants, including deleted ones, as before). */
 export async function runAudit(): Promise<AuditResult> {
-	const rows = getDb().prepare("SELECT PlantId, Genus, Species, Pics, IsDeleted FROM Plants WHERE length(Pics) > 2").all() as {
+	const rows = getDb()
+		.prepare('SELECT PlantId, Genus, Species, Pics, IsDeleted FROM Plants WHERE length(Pics) > 2')
+		.all() as {
 		PlantId: number;
 		Genus: string;
 		Species: string;

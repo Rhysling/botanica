@@ -8,7 +8,9 @@ export const load: LayoutServerLoad = ({ url, locals }) => {
 		storeEnabled: STORE_ENABLED,
 		/** Default canonical URL; pages may return their own `canonical`. */
 		canonical: SITE_URL + url.pathname,
-		user: locals.user ? { fullName: locals.user.fullName, email: locals.user.email, isAdmin: locals.user.isAdmin } : null,
+		user: locals.user
+			? { fullName: locals.user.fullName, email: locals.user.email, isAdmin: locals.user.isAdmin }
+			: null,
 		/** Items on the signed-in user's open shopping list (store only). */
 		listCount: STORE_ENABLED && locals.user ? openListCount(locals.user.userId) : 0
 	};

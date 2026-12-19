@@ -23,7 +23,9 @@ export const actions: Actions = {
 	default: async ({ request, cookies, getClientAddress }) => {
 		const form = await request.formData();
 		const email = String(form.get('email') ?? '').trim();
-		const fullName = String(form.get('fullName') ?? '').trim().slice(0, 100);
+		const fullName = String(form.get('fullName') ?? '')
+			.trim()
+			.slice(0, 100);
 		const pw = String(form.get('pw') ?? '');
 		const next = safeNext(String(form.get('next') ?? ''), '');
 		const values = { email, fullName, needPassword: false };
@@ -63,4 +65,3 @@ export const actions: Actions = {
 		redirect(303, next || (isAdmin ? '/admin' : '/'));
 	}
 };
-

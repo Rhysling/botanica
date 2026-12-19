@@ -17,7 +17,9 @@ export type Mail = {
 export async function sendMail(mail: Mail): Promise<void> {
 	if (!MAILGUN_API_KEY) {
 		const copies = [mail.cc && `Cc: ${mail.cc}\n`, mail.bcc && `Bcc: ${mail.bcc}\n`].filter(Boolean).join('');
-		console.log(`\n--- Email (not sent: MAILGUN_API_KEY unset) ---\nTo: ${mail.to}\n${copies}Subject: ${mail.subject}\n\n${mail.text}\n---\n`);
+		console.log(
+			`\n--- Email (not sent: MAILGUN_API_KEY unset) ---\nTo: ${mail.to}\n${copies}Subject: ${mail.subject}\n\n${mail.text}\n---\n`
+		);
 		return;
 	}
 

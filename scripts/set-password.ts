@@ -33,8 +33,7 @@ if (!fs.existsSync(dbPath)) {
 
 const db = new Database(dbPath);
 const user = db.prepare('SELECT UserId, Email, IsAdmin FROM Users WHERE Email = ?').get(email) as
-	| { UserId: number; Email: string; IsAdmin: number }
-	| undefined;
+	{ UserId: number; Email: string; IsAdmin: number } | undefined;
 
 if (!user) {
 	console.error(`No user with email ${email}. They must have signed in once (or be in the imported data).`);
@@ -60,7 +59,9 @@ db.prepare('UPDATE Users SET PasswordHash = ?, IsAdmin = CASE WHEN ? THEN 1 ELSE
 db.prepare('DELETE FROM Sessions WHERE UserId = ?').run(user.UserId);
 db.close();
 
-console.log(`Password set for ${user.Email}${opts.admin || user.IsAdmin ? ' (admin)' : ''}. Their other sessions were signed out.`);
+console.log(
+	`Password set for ${user.Email}${opts.admin || user.IsAdmin ? ' (admin)' : ''}. Their other sessions were signed out.`
+);
 
 /** Read a line from the terminal without echoing it. */
 function readHidden(prompt: string): Promise<string> {

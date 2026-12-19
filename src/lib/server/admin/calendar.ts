@@ -96,7 +96,10 @@ function dateProblem(s: string): string {
 }
 
 export function readCalendarForm(form: FormData): { values: CalendarInput; errors: Record<string, string> } {
-	const s = (k: string, max: number) => String(form.get(k) ?? '').trim().slice(0, max);
+	const s = (k: string, max: number) =>
+		String(form.get(k) ?? '')
+			.trim()
+			.slice(0, max);
 	const values: CalendarInput = {
 		beginDate: s('beginDate', 10),
 		endDate: s('endDate', 10),

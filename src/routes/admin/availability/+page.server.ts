@@ -44,7 +44,11 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const plantId = Number(form.get('plantId'));
 		if (!Number.isInteger(plantId) || plantId <= 0 || !getPriceMatrix(plantId)) {
-			return fail(400, { plantId: 0, cells: {} as EnteredCells, errors: { form: 'Unknown plant.' } as Record<string, string> });
+			return fail(400, {
+				plantId: 0,
+				cells: {} as EnteredCells,
+				errors: { form: 'Unknown plant.' } as Record<string, string>
+			});
 		}
 
 		const cells = potSizeIds().map((potSizeId) => ({
@@ -60,7 +64,9 @@ export const actions: Actions = {
 		if (Object.keys(errors).length) {
 			return fail(400, {
 				plantId,
-				cells: Object.fromEntries(cells.map((c) => [c.potSizeId, { price: c.price, isAvailable: c.isAvailable }])) as EnteredCells,
+				cells: Object.fromEntries(
+					cells.map((c) => [c.potSizeId, { price: c.price, isAvailable: c.isAvailable }])
+				) as EnteredCells,
 				errors
 			});
 		}

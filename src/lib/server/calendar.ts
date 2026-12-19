@@ -53,9 +53,7 @@ function toItem(r: CalendarRow): CalendarItem {
 export function futureEvents(): CalendarItem[] {
 	const today = todayPacific();
 	const rows = getDb()
-		.prepare(
-			`SELECT * FROM Calendar WHERE (BeginDate >= @today) OR (EndDate >= @today) ORDER BY BeginDate`
-		)
+		.prepare(`SELECT * FROM Calendar WHERE (BeginDate >= @today) OR (EndDate >= @today) ORDER BY BeginDate`)
 		.all({ today }) as CalendarRow[];
 	return rows.map(toItem);
 }

@@ -30,7 +30,10 @@ export function getLink(linkId: number): AdminLink | undefined {
 export type LinkInput = { title: string; url: string; description: string; sortOrder: string; isDeleted: boolean };
 
 export function readLinkForm(form: FormData): { values: LinkInput; errors: Record<string, string> } {
-	const s = (k: string, max: number) => String(form.get(k) ?? '').trim().slice(0, max);
+	const s = (k: string, max: number) =>
+		String(form.get(k) ?? '')
+			.trim()
+			.slice(0, max);
 	const values: LinkInput = {
 		title: s('title', 300),
 		url: s('url', 2000),
@@ -43,7 +46,8 @@ export function readLinkForm(form: FormData): { values: LinkInput; errors: Recor
 	if (!values.url) errors.url = 'Required.';
 	else if (!/^https?:\/\/\S+$/i.test(values.url)) errors.url = "Need to include 'http'.";
 	if (!values.sortOrder) errors.sortOrder = 'Required.';
-	else if (!/^\d+$/.test(values.sortOrder) || Number(values.sortOrder) < 1) errors.sortOrder = 'Must be a positive integer.';
+	else if (!/^\d+$/.test(values.sortOrder) || Number(values.sortOrder) < 1)
+		errors.sortOrder = 'Must be a positive integer.';
 	return { values, errors };
 }
 

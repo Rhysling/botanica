@@ -96,7 +96,8 @@ export function readSession(cookies: Cookies): SessionUser | null {
 			 FROM Sessions s INNER JOIN Users u ON (u.UserId = s.UserId)
 			 WHERE s.Id = ?`
 		)
-		.get(id) as { ExpiresAt: string; UserId: number; Email: string; FullName: string | null; IsAdmin: number } | undefined;
+		.get(id) as
+		{ ExpiresAt: string; UserId: number; Email: string; FullName: string | null; IsAdmin: number } | undefined;
 
 	if (!row || row.ExpiresAt <= nowDb()) {
 		if (row) db.prepare('DELETE FROM Sessions WHERE Id = ?').run(id);

@@ -52,9 +52,9 @@
 		</div>
 	{:else}
 		<div class="content">
-			<button type="button" class="link pot-sizes" onclick={() => (potPics = ['/assets/img/pot-size-comparison.jpg'])}
-				>pot sizes</button
-			>
+			<button type="button" class="link pot-sizes" onclick={() => (potPics = ['/assets/img/pot-size-comparison.jpg'])}>
+				pot sizes
+			</button>
 			<h2 class="title">Shopping List for {data.who}</h2>
 
 			<table class="list">
@@ -94,19 +94,30 @@
 								<td class="num">{money(w.price)}</td>
 								<td class="num">{money(w.price * w.qty)}</td>
 								<td class="edit">
-									<form id="f-{fid}" method="POST" action={act('update')} use:enhance={() => async ({ update }) => update({ reset: false })}>
+									<form
+										id="f-{fid}"
+										method="POST"
+										action={act('update')}
+										use:enhance={() =>
+											async ({ update }) =>
+												update({ reset: false })}
+									>
 										<input type="hidden" name="plantId" value={w.plantId} />
 										<input type="hidden" name="potSizeId" value={w.potSizeId} />
-										<button type="submit" class="icon" title="Save new quantity"
-											><i class="fas fa-save" aria-hidden="true"></i><span class="visually-hidden">Save quantity of {g.plantName}, {w.potDescription}</span></button
-										>
+										<button type="submit" class="icon" title="Save new quantity">
+											<i class="fas fa-save" aria-hidden="true"></i><span class="visually-hidden">
+												Save quantity of {g.plantName}, {w.potDescription}
+											</span>
+										</button>
 									</form>
 									<form method="POST" action={act('remove')} use:enhance>
 										<input type="hidden" name="plantId" value={w.plantId} />
 										<input type="hidden" name="potSizeId" value={w.potSizeId} />
-										<button type="submit" class="icon" title="Remove"
-											><i class="fas fa-trash" aria-hidden="true"></i><span class="visually-hidden">Remove {g.plantName}, {w.potDescription}</span></button
-										>
+										<button type="submit" class="icon" title="Remove">
+											<i class="fas fa-trash" aria-hidden="true"></i><span class="visually-hidden">
+												Remove {g.plantName}, {w.potDescription}
+											</span>
+										</button>
 									</form>
 								</td>
 							</tr>
@@ -158,12 +169,25 @@
 							<input type="hidden" name="plantId" value={data.selected.plantId} />
 							<input type="hidden" name="potSizeId" value={a.potSizeId} />
 							<label for={fid} class="description">{a.potDescription}</label>
-							<input id={fid} name="qty" type="number" inputmode="numeric" min="1" max="99" required placeholder="Qty" />
+							<input
+								id={fid}
+								name="qty"
+								type="number"
+								inputmode="numeric"
+								min="1"
+								max="99"
+								required
+								placeholder="Qty"
+							/>
 							<span class="num">{money(a.price)}</span>
-							<button type="submit" class="icon" title="Add plant"
-								><i class="fas fa-plus" aria-hidden="true"></i><span class="visually-hidden">Add {a.potDescription}</span></button
-							>
-							{#if errorFor(data.selected.plantId, a.potSizeId)}<div class="error">{errorFor(data.selected.plantId, a.potSizeId)}</div>{/if}
+							<button type="submit" class="icon" title="Add plant">
+								<i class="fas fa-plus" aria-hidden="true"></i><span class="visually-hidden">
+									Add {a.potDescription}
+								</span>
+							</button>
+							{#if errorFor(data.selected.plantId, a.potSizeId)}<div class="error">
+									{errorFor(data.selected.plantId, a.potSizeId)}
+								</div>{/if}
 						</form>
 					{:else}
 						<p class="note">Nothing available for this plant just now.</p>

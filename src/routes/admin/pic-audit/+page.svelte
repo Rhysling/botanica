@@ -25,7 +25,9 @@
 			<button type="submit" class="link">Archive Orphans</button>
 		</form>
 		<details>
-			<summary>Show {data.orphanCount > data.orphanSample.length ? `the first ${data.orphanSample.length}` : 'them'}</summary>
+			<summary>
+				Show {data.orphanCount > data.orphanSample.length ? `the first ${data.orphanSample.length}` : 'them'}
+			</summary>
 			<ul class="names">
 				{#each data.orphanSample as n (n)}<li>{n}.jpg</li>{/each}
 			</ul>
@@ -35,7 +37,11 @@
 </section>
 
 <section class="section">
-	<h2>Missing: {data.missingCount ? `${data.missingCount} picture${data.missingCount === 1 ? '' : 's'} for ${data.plantsMissingPics.length} plant${data.plantsMissingPics.length === 1 ? '' : 's'}` : 'None'}</h2>
+	<h2>
+		Missing: {data.missingCount
+			? `${data.missingCount} picture${data.missingCount === 1 ? '' : 's'} for ${data.plantsMissingPics.length} plant${data.plantsMissingPics.length === 1 ? '' : 's'}`
+			: 'None'}
+	</h2>
 	{#if data.plantsMissingPics.length}
 		<p class="info">Pictures listed on these plants have no file. Open a plant to upload or delete its pictures.</p>
 		<ul class="plants">

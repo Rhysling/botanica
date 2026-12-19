@@ -8,9 +8,10 @@ export const GET: RequestHandler = () => {
 	const urls = [
 		...PAGES.map((p) => `<url><loc>${SITE_URL}${p}</loc></url>`),
 		...listedSlugs().map((p) => {
-			const lastmod = /^\d{4}-\d{2}-\d{2}/.test(p.lastUpdate) && !p.lastUpdate.startsWith('1900')
-				? `<lastmod>${p.lastUpdate.slice(0, 10)}</lastmod>`
-				: '';
+			const lastmod =
+				/^\d{4}-\d{2}-\d{2}/.test(p.lastUpdate) && !p.lastUpdate.startsWith('1900')
+					? `<lastmod>${p.lastUpdate.slice(0, 10)}</lastmod>`
+					: '';
 			return `<url><loc>${SITE_URL}/plants/${xmlEscape(encodeURIComponent(p.slug))}</loc>${lastmod}</url>`;
 		})
 	];

@@ -62,7 +62,11 @@
 	{@const ed = data.editing}
 	<AdminDialog title="{ed.name} ({ed.plantId})" closeHref={href()}>
 		{#key ed.plantId}
-			<form method="POST" action="?{[data.search, `edit=${ed.plantId}`, '/save'].filter(Boolean).join('&')}" use:enhance={keepScroll}>
+			<form
+				method="POST"
+				action="?{[data.search, `edit=${ed.plantId}`, '/save'].filter(Boolean).join('&')}"
+				use:enhance={keepScroll}
+			>
 				<input type="hidden" name="plantId" value={ed.plantId} />
 				{#if errors.form}<p class="error-box">{errors.form}</p>{/if}
 				<table class="prices">

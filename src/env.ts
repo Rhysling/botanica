@@ -12,7 +12,8 @@ export const variables = defineEnvVars({
 		schema: (v) => v || undefined
 	},
 	SITE_URL: {
-		description: 'Public origin used in canonical links, the sitemap and social tags. Default https://botanicaplants.com',
+		description:
+			'Public origin used in canonical links, the sitemap and social tags. Default https://botanicaplants.com',
 		schema: (v) => (v || 'https://botanicaplants.com').replace(/\/+$/, '')
 	},
 	STORE_ENABLED: {
@@ -23,7 +24,8 @@ export const variables = defineEnvVars({
 		description: 'Sales tax rate for shopping-list estimates, as a fraction. Default 0.1025 (10.25%)',
 		schema: (v) => {
 			const n = v ? Number(v) : 0.1025;
-			if (!Number.isFinite(n) || n < 0 || n >= 1) throw new Error(`TAX_RATE must be a fraction such as 0.1025, not "${v}".`);
+			if (!Number.isFinite(n) || n < 0 || n >= 1)
+				throw new Error(`TAX_RATE must be a fraction such as 0.1025, not "${v}".`);
 			return n;
 		}
 	},

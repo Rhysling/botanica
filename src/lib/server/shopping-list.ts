@@ -121,7 +121,9 @@ export function addItem(userId: number, plantId: number, potSizeId: number, qty:
 		if (!wlId) {
 			wlId = Number(
 				db
-					.prepare('INSERT INTO WishLists (UserId, CreatedDate, LastUpdateDate, EmailedDate, IsClosed) VALUES (?, ?, ?, NULL, 0)')
+					.prepare(
+						'INSERT INTO WishLists (UserId, CreatedDate, LastUpdateDate, EmailedDate, IsClosed) VALUES (?, ?, ?, NULL, 0)'
+					)
 					.run(userId, now, now).lastInsertRowid
 			);
 		}
@@ -142,7 +144,9 @@ export function setQty(userId: number, plantId: number, potSizeId: number, qty: 
 	return db.transaction(() => {
 		const r =
 			qty === 0
-				? db.prepare('DELETE FROM WishListItems WHERE WlId = ? AND PlantId = ? AND PotSizeId = ?').run(wlId, plantId, potSizeId)
+				? db
+						.prepare('DELETE FROM WishListItems WHERE WlId = ? AND PlantId = ? AND PotSizeId = ?')
+						.run(wlId, plantId, potSizeId)
 				: db
 						.prepare('UPDATE WishListItems SET Qty = ? WHERE WlId = ? AND PlantId = ? AND PotSizeId = ?')
 						.run(qty, wlId, plantId, potSizeId);

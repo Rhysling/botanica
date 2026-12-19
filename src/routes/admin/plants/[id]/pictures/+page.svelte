@@ -60,7 +60,9 @@
 <div class="gallery">
 	{#each data.pictures.large as bp (bp.url)}
 		<figure>
-			<a href={bp.url} target="_blank"><img src={bp.url} alt="{p.genus} {p.species}, picture {bp.picId}" loading="lazy" /></a>
+			<a href={bp.url} target="_blank">
+				<img src={bp.url} alt="{p.genus} {p.species}, picture {bp.picId}" loading="lazy" />
+			</a>
 			<figcaption>
 				{bp.picId} -
 				<form
@@ -80,8 +82,8 @@
 </div>
 
 <p class="note">
-	Pictures go up as they are: size them before uploading (JPEG, up to {data.maxMb} MB). Deleting only takes a picture
-	off the plant; the file stays until Pic Audit archives it.
+	Pictures go up as they are: size them before uploading (JPEG, up to {data.maxMb} MB). Deleting only takes a picture off
+	the plant; the file stays until Pic Audit archives it.
 </p>
 <p class="back"><a href={data.back.href}>{data.back.label}</a></p>
 

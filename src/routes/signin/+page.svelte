@@ -49,7 +49,14 @@
 
 		{#if showName}
 			<label class="visually-hidden" for="login-name">Your name</label>
-			<input id="login-name" name="fullName" type="text" autocomplete="name" placeholder="Your Name" value={form?.fullName ?? ''} />
+			<input
+				id="login-name"
+				name="fullName"
+				type="text"
+				autocomplete="name"
+				placeholder="Your Name"
+				value={form?.fullName ?? ''}
+			/>
 		{:else}
 			<button type="button" class="link" onclick={() => (showName = true)}>Optional: Include your name</button>
 		{/if}

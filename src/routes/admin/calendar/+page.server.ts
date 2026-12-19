@@ -21,7 +21,11 @@ export const actions: Actions = {
 		const raw = form.get('itemId');
 		const itemId = raw === 'new' ? 0 : Number(raw);
 		if (!Number.isInteger(itemId) || itemId < 0 || (itemId > 0 && !getCalendarItem(itemId))) {
-			return fail(400, { itemId: -1, values: null, errors: { form: 'Unknown calendar item.' } as Record<string, string> });
+			return fail(400, {
+				itemId: -1,
+				values: null,
+				errors: { form: 'Unknown calendar item.' } as Record<string, string>
+			});
 		}
 
 		const { values, errors } = readCalendarForm(form);

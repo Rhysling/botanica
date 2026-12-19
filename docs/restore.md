@@ -2,17 +2,17 @@
 
 How Botanica's data is backed up, and how to get it back. The app runs on one Fly.io machine (app `botanica`, region `sjc`). The database and plant pictures live on its volume, mounted at `/data`.
 
-> **Status:** written 2026-12-17 from the setup used by Crosserator, where these steps were tried. On Botanica, *Import a database* loaded the production data on 2026-12-17, and a test restore from the bucket into a temporary file passed SQLite's integrity check. Steps marked *(not yet tried here)* haven't been run on Botanica yet.
+> **Status:** written 2026-12-17 from the setup used by Crosserator, where these steps were tried. On Botanica, _Import a database_ loaded the production data on 2026-12-17, and a test restore from the bucket into a temporary file passed SQLite's integrity check. Steps marked _(not yet tried here)_ haven't been run on Botanica yet.
 
 **From Git Bash on Windows,** run `export MSYS_NO_PATHCONV=1` first. Otherwise Git Bash rewrites remote paths such as `/data/IMPORT.db` into Windows paths (`C:/Program Files/Git/data/...`). PowerShell and cmd don't have this problem.
 
 ## What is backed up
 
-| What | Where it lives | Backup | How current |
-|---|---|---|---|
-| Database | `/data/botanica.db` | Litestream copies it continuously to the Tigris bucket, under the folder named by the `DB_REPLICA_PATH` secret (default `db`) | About 1 second behind. On a clean stop, Litestream syncs the last changes first. |
+| What           | Where it lives                     | Backup                                                                                                                                                     | How current                                                                              |
+| -------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Database       | `/data/botanica.db`                | Litestream copies it continuously to the Tigris bucket, under the folder named by the `DB_REPLICA_PATH` secret (default `db`)                              | About 1 second behind. On a clean stop, Litestream syncs the last changes first.         |
 | Plant pictures | `/data/plantpics` (and `orphans/`) | The app copies each upload to the bucket under `plantpics/` right away, and reconciles the whole folder 2 minutes after start and nightly at 03:15 Pacific | Immediate; a failed copy is retried that night. Files are never deleted from the bucket. |
-| Whole volume | `/data` | Fly volume snapshots | Daily, kept 7 days |
+| Whole volume   | `/data`                            | Fly volume snapshots                                                                                                                                       | Daily, kept 7 days                                                                       |
 
 The bucket's name and keys are Fly secrets set by `fly storage create`: `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3` and `AWS_REGION`. Run `fly secrets list` to see the names.
 
@@ -76,7 +76,7 @@ Use this to replace the live database with one prepared elsewhere, for example a
 
 ## Rebuild after losing the volume
 
-*(Not yet tried here.)*
+_(Not yet tried here.)_
 
 1. Create a new volume named `data` in `sjc` and deploy:
    ```
@@ -88,11 +88,11 @@ Use this to replace the live database with one prepared elsewhere, for example a
    ```
    fly ssh console -C "npm run pics:sync -- --restore"
    ```
-3. Check Pic Audit: *Missing* should be as it was before.
+3. Check Pic Audit: _Missing_ should be as it was before.
 
 ## Restore from a volume snapshot
 
-Use this as a fallback when the bucket itself is damaged *(not yet tried here)*.
+Use this as a fallback when the bucket itself is damaged _(not yet tried here)_.
 
 1. `fly volumes list`, then `fly volumes snapshots list <volume-id>`. Pick a snapshot.
 2. Create a volume from it: `fly volumes create data --snapshot-id <snapshot-id> --region sjc --size 3`.

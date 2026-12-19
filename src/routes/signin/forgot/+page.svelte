@@ -8,8 +8,7 @@
 <div class="box">
 	{#if form?.sent}
 		<p>
-			If <strong>{form.email}</strong> is a staff account, a link to set the password is on its way. It works for one
-			hour.
+			If <strong>{form.email}</strong> is a staff account, a link to set the password is on its way. It works for one hour.
 		</p>
 		<p><a href="/signin">Back to sign in</a></p>
 	{:else}
@@ -17,7 +16,15 @@
 		<p class="note">For staff accounts. We'll email you a link.</p>
 		<form method="POST" use:enhance>
 			<label class="visually-hidden" for="email">Email</label>
-			<input id="email" name="email" type="email" autocomplete="email" placeholder="Email" required value={form?.email ?? data.email} />
+			<input
+				id="email"
+				name="email"
+				type="email"
+				autocomplete="email"
+				placeholder="Email"
+				required
+				value={form?.email ?? data.email}
+			/>
 			<button type="submit" class="primary">Send link</button>
 			<a href="/signin">Cancel</a>
 			{#if form?.error}<div class="error" role="alert">{form.error}</div>{/if}

@@ -65,7 +65,8 @@ export const actions: Actions = {
 		const qty = readQty(form.get('qty'), 0);
 		if (!key) return fail(400, { error: 'Unknown plant or pot size.' });
 		if (qty === undefined) return fail(400, { error: 'Quantity must be a whole number from 0 to 99.', ...key });
-		if (!setQty(locals.user.userId, key.plantId, key.potSizeId, qty)) return fail(404, { error: 'That item is no longer on your list.' });
+		if (!setQty(locals.user.userId, key.plantId, key.potSizeId, qty))
+			return fail(404, { error: 'That item is no longer on your list.' });
 		return {};
 	},
 
@@ -98,7 +99,9 @@ export const actions: Actions = {
 			await sendMail({ ...mail, cc: SHOPPING_LIST_CC, bcc: SHOPPING_LIST_BCC, replyTo: 'pamela@polson.com' });
 		} catch (e) {
 			console.error(e);
-			return fail(502, { error: "Your list couldn't be sent just now. Please try again; if it still doesn't work, let us know." });
+			return fail(502, {
+				error: "Your list couldn't be sent just now. Please try again; if it still doesn't work, let us know."
+			});
 		}
 		markEmailed(wlId);
 		return { sent: true };

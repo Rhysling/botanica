@@ -43,7 +43,9 @@ export type FlagSummary = { flag: string; plantCount: number; lastUpdate: string
 
 export function flagSummaries(): FlagSummary[] {
 	return getDb()
-		.prepare('SELECT Flag AS flag, PlantCount AS plantCount, LastUpdate AS lastUpdate FROM vwFlagSummary ORDER BY LastUpdate DESC')
+		.prepare(
+			'SELECT Flag AS flag, PlantCount AS plantCount, LastUpdate AS lastUpdate FROM vwFlagSummary ORDER BY LastUpdate DESC'
+		)
 		.all() as FlagSummary[];
 }
 

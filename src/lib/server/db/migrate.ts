@@ -12,9 +12,7 @@ export function migrate(db: Database): { from: number; to: number } {
 	const from = db.pragma('user_version', { simple: true }) as number;
 
 	if (from > migrations.length)
-		throw new Error(
-			`Database schema version ${from} is newer than this app knows (${migrations.length}).`
-		);
+		throw new Error(`Database schema version ${from} is newer than this app knows (${migrations.length}).`);
 
 	for (let v = from; v < migrations.length; v++) {
 		db.transaction(() => {

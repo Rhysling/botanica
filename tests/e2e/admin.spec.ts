@@ -39,7 +39,10 @@ test('admin signs in and lands on the page asked for', async () => {
 test('edit a plant: dialog, save, Escape', async () => {
 	const p = info.editPlant;
 	await page.goto(`/admin/plants?q=${encodeURIComponent(p.genus)}`);
-	const row = page.locator('.plant').filter({ hasText: `${p.genus} ${p.species}` }).first();
+	const row = page
+		.locator('.plant')
+		.filter({ hasText: `${p.genus} ${p.species}` })
+		.first();
 	await row.getByRole('link', { name: 'Edit Plant' }).click();
 
 	const dialog = page.getByRole('dialog', { name: 'Add / Edit Plant' });
@@ -74,17 +77,30 @@ test('a required field is checked before saving', async () => {
 test('set a price; the public page shows it', async ({ browser }) => {
 	const p = info.editPlant;
 	await page.goto(`/admin/availability?q=${encodeURIComponent(p.genus)}`);
-	await page.locator('.item .name a').filter({ hasText: `${p.genus} ${p.species}` }).first().click();
+	await page
+		.locator('.item .name a')
+		.filter({ hasText: `${p.genus} ${p.species}` })
+		.first()
+		.click();
 	const dialog = page.locator('dialog[open]');
 	await expect(dialog).toBeVisible();
 	await dialog.locator('#price-2').fill('4.50');
 	await dialog.locator('input[name="avail-2"]').check();
 	await dialog.getByRole('button', { name: 'Save' }).click();
 	await expect(dialog).toBeHidden();
-	await expect(page.locator('.item').filter({ hasText: `${p.genus} ${p.species}` }).first()).toContainText('$4.50');
+	await expect(
+		page
+			.locator('.item')
+			.filter({ hasText: `${p.genus} ${p.species}` })
+			.first()
+	).toContainText('$4.50');
 
 	// A bad price is refused with a message.
-	await page.locator('.item .name a').filter({ hasText: `${p.genus} ${p.species}` }).first().click();
+	await page
+		.locator('.item .name a')
+		.filter({ hasText: `${p.genus} ${p.species}` })
+		.first()
+		.click();
 	await dialog.locator('#price-3').fill('abc');
 	await dialog.getByRole('button', { name: 'Save' }).click();
 	await expect(dialog.locator('#price-3')).toHaveAttribute('aria-invalid', 'true');
@@ -99,7 +115,10 @@ test('set a price; the public page shows it', async ({ browser }) => {
 test('unlist and relist a plant', async ({ browser }) => {
 	const p = info.editPlant;
 	await page.goto(`/admin/plants?q=${encodeURIComponent(p.genus)}`);
-	const row = page.locator('.plant').filter({ hasText: `${p.genus} ${p.species}` }).first();
+	const row = page
+		.locator('.plant')
+		.filter({ hasText: `${p.genus} ${p.species}` })
+		.first();
 	await row.getByRole('button', { name: 'Unlist' }).click();
 	await expect(row.getByRole('button', { name: 'List', exact: true })).toBeVisible();
 
@@ -130,7 +149,9 @@ test('an unlisted plant is shown by its URL, and its old permalink redirects', a
 test('a deleted plant is 404 for visitors; an admin sees it and can undelete it', async ({ browser }) => {
 	const p = info.unlistedPlant;
 	await page.goto(`/admin/plants?q=${encodeURIComponent(p.genus)}`);
-	const row = page.locator('.plant').filter({ has: page.locator('.plantid-box', { hasText: new RegExp(`^${p.plantId}$`) }) });
+	const row = page
+		.locator('.plant')
+		.filter({ has: page.locator('.plantid-box', { hasText: new RegExp(`^${p.plantId}$`) }) });
 	page.once('dialog', (d) => d.accept());
 	await row.getByRole('button', { name: 'Delete Plant' }).click();
 	await expect(page.getByText(`Deleted ${p.genus} ${p.species} (${p.plantId}).`)).toBeVisible();
@@ -152,7 +173,8 @@ test('a deleted plant is 404 for visitors; an admin sees it and can undelete it'
 test('the Deleted filter lists deleted plants, which can be undeleted there', async () => {
 	const p = info.unlistedPlant;
 	const q = `q=${encodeURIComponent(p.genus)}`;
-	const rowOf = () => page.locator('.plant').filter({ has: page.locator('.plantid-box', { hasText: new RegExp(`^${p.plantId}$`) }) });
+	const rowOf = () =>
+		page.locator('.plant').filter({ has: page.locator('.plantid-box', { hasText: new RegExp(`^${p.plantId}$`) }) });
 
 	await page.goto(`/admin/plants?${q}`);
 	page.once('dialog', (d) => d.accept());
@@ -214,7 +236,10 @@ test('add a link, then delete it', async ({ browser }) => {
 	await expect(visitor.getByRole('heading', { name: 'E2E Link' })).toBeVisible();
 	await expect(visitor.getByRole('link', { name: 'https://example.com/e2e' })).toBeVisible();
 
-	const item = page.locator('main').getByText('https://example.com/e2e').locator('xpath=ancestor::*[.//a[text()="Edit"]][1]');
+	const item = page
+		.locator('main')
+		.getByText('https://example.com/e2e')
+		.locator('xpath=ancestor::*[.//a[text()="Edit"]][1]');
 	await item.getByRole('link', { name: 'Edit' }).click();
 	await dialog.locator('input[name="isDeleted"]').check();
 	await dialog.getByRole('button', { name: 'Save' }).click();
@@ -230,7 +255,10 @@ test('Color Cards: download a Word file, then kill the flag', async () => {
 	const row = page.locator('tr').filter({ hasText: 'Kill Flag zz' });
 	await expect(row).toBeVisible();
 
-	const [download] = await Promise.all([page.waitForEvent('download'), row.getByRole('link', { name: 'Make Cards' }).click()]);
+	const [download] = await Promise.all([
+		page.waitForEvent('download'),
+		row.getByRole('link', { name: 'Make Cards' }).click()
+	]);
 	expect(download.suggestedFilename()).toMatch(/\.docx$/);
 	const bytes = fs.readFileSync((await download.path())!);
 	expect(bytes.subarray(0, 2).toString()).toBe('PK');
@@ -253,16 +281,24 @@ test('pictures: upload a big picture, then delete it', async () => {
 	await expect.poll(() => added.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
 
 	// Not a JPEG: refused.
-	await page.locator('form.drop').last().locator('input[type="file"]').setInputFiles({
-		name: 'note.jpg',
-		mimeType: 'image/jpeg',
-		buffer: Buffer.from('not a picture')
-	});
+	await page
+		.locator('form.drop')
+		.last()
+		.locator('input[type="file"]')
+		.setInputFiles({
+			name: 'note.jpg',
+			mimeType: 'image/jpeg',
+			buffer: Buffer.from('not a picture')
+		});
 	await expect(page.getByRole('alert')).toBeVisible();
 	await expect(gallery).toHaveCount(before + 1);
 
 	page.once('dialog', (d) => d.accept());
-	await page.locator('h3:has-text("Big Pictures") + .gallery figure').last().getByRole('button', { name: 'Delete' }).click();
+	await page
+		.locator('h3:has-text("Big Pictures") + .gallery figure')
+		.last()
+		.getByRole('button', { name: 'Delete' })
+		.click();
 	await expect(gallery).toHaveCount(before);
 });
 

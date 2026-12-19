@@ -1,6 +1,13 @@
 import { fail } from '@sveltejs/kit';
 import { SITE_URL } from '$app/env/private';
-import { EMAIL_RE, createResetToken, findUserByEmail, isLockedOut, isStaffEmail, noteFailure } from '#lib/server/auth.ts';
+import {
+	EMAIL_RE,
+	createResetToken,
+	findUserByEmail,
+	isLockedOut,
+	isStaffEmail,
+	noteFailure
+} from '#lib/server/auth.ts';
 import { sendMail } from '#lib/server/mail.ts';
 import type { Actions, PageServerLoad } from './$types';
 

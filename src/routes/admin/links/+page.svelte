@@ -25,16 +25,16 @@
 
 <div class="admin-bar">
 	<form method="GET" action="/admin/links">
-		<label
-			>Incl deleted:
+		<label>
+			Incl deleted:
 			<input
 				type="checkbox"
 				name="deleted"
 				value="1"
 				checked={data.includeDeleted}
 				onchange={(e) => e.currentTarget.form?.requestSubmit()}
-			/></label
-		>
+			/>
+		</label>
 		<noscript><button type="submit" class="link">Go</button></noscript>
 	</form>
 	<div class="pager">
@@ -58,7 +58,11 @@
 {#if data.editing}
 	<AdminDialog title="Add / Edit Link" closeHref={href()}>
 		{#key editId}
-			<form method="POST" action="?{[base, `edit=${editId}`, '/save'].filter(Boolean).join('&')}" use:enhance={keepScroll}>
+			<form
+				method="POST"
+				action="?{[base, `edit=${editId}`, '/save'].filter(Boolean).join('&')}"
+				use:enhance={keepScroll}
+			>
 				<input type="hidden" name="linkId" value={editId} />
 				{#if errors.form}<p class="error-box">{errors.form}</p>{/if}
 				<div class="entry">
@@ -81,7 +85,15 @@
 				</div>
 				<div class="entry xs">
 					<label for="sortOrder" class="label">Sort Order</label>
-					<input id="sortOrder" name="sortOrder" type="text" inputmode="numeric" value={v.sortOrder} required maxlength="10" />
+					<input
+						id="sortOrder"
+						name="sortOrder"
+						type="text"
+						inputmode="numeric"
+						value={v.sortOrder}
+						required
+						maxlength="10"
+					/>
 					{#if errors.sortOrder}<span class="error">{errors.sortOrder}</span>{/if}
 				</div>
 				<div class="entry check">

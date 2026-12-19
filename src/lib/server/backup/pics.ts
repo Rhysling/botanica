@@ -6,13 +6,7 @@
 // bucket, even when Pic Audit moves it to orphans/ on the volume. Restoring copies back every
 // file the volume lacks.
 
-import {
-	GetObjectCommand,
-	ListObjectsV2Command,
-	NoSuchKey,
-	PutObjectCommand,
-	S3Client
-} from '@aws-sdk/client-s3';
+import { GetObjectCommand, ListObjectsV2Command, NoSuchKey, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
