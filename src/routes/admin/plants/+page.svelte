@@ -53,23 +53,32 @@
 	<a href={href('edit=new')}>Add Plant</a>
 </p>
 
-<div class="admin-bar">
+<div class="admin-bar plant-bar">
+	<!-- Two rows: search and pager, then the toggles with Go. One column on a phone. -->
 	<form method="GET" action="/admin/plants">
-		<select name="type" aria-label="Search in" value={q.type}>
-			<option value="genus">genus</option>
-			<option value="all">all</option>
-		</select>
-		<input type="search" name="q" value={q.text} placeholder="Search {q.type}" aria-label="Search text" size="10" />
-		<input type="text" name="flag" value={q.flag} placeholder="Flag" aria-label="Flag" maxlength="2" size="2" />
-		<label>Listed: <input type="checkbox" name="listed" value="1" checked={q.listedOnly} /></label>
-		<label>NWN: <input type="checkbox" name="nwn" value="1" checked={q.nwNativeOnly} /></label>
-		<label>Deleted: <input type="checkbox" name="deleted" value="1" checked={q.deletedOnly} /></label>
-		<label>Recent: <input type="checkbox" name="recent" value="1" checked={q.recentFirst} /></label>
-		<span><button type="submit" class="link">Go</button>&nbsp;-&nbsp;<a href="/admin/plants?clear=1">Cancel</a></span>
+		<div class="group search">
+			<select name="type" aria-label="Search in" value={q.type}>
+				<option value="genus">genus</option>
+				<option value="all">all</option>
+			</select>
+			<input type="search" name="q" value={q.text} placeholder="Search {q.type}" aria-label="Search text" />
+			<input type="text" name="flag" value={q.flag} placeholder="Flag" aria-label="Flag" maxlength="2" size="3" />
+		</div>
+		<div class="group toggles">
+			<label><input type="checkbox" name="listed" value="1" checked={q.listedOnly} /> Listed</label>
+			<label><input type="checkbox" name="nwn" value="1" checked={q.nwNativeOnly} /> NWN</label>
+			<label><input type="checkbox" name="deleted" value="1" checked={q.deletedOnly} /> Deleted</label>
+			<label><input type="checkbox" name="recent" value="1" checked={q.recentFirst} /> Recent</label>
+			<span class="actions">
+				<button type="submit" class="link">Go</button>
+				<span aria-hidden="true">·</span>
+				<a href="/admin/plants?clear=1">Cancel</a>
+			</span>
+		</div>
 	</form>
-	<div class="pager">
+	<nav class="pager" aria-label="Pages">
 		<Pager page={q.page} pages={data.pages} urlFor={pageUrl} />
-	</div>
+	</nav>
 </div>
 
 <p class="admin-count">{data.total} plant{data.total === 1 ? '' : 's'}.</p>
@@ -165,6 +174,14 @@
 	<p class="none">No plants match.</p>
 {/each}
 
+{#if data.pages > 1}
+	<div class="admin-bar bottom-bar">
+		<nav class="pager" aria-label="Pages, bottom of list">
+			<Pager page={q.page} pages={data.pages} urlFor={pageUrl} />
+		</nav>
+	</div>
+{/if}
+
 {#if data.editing}
 	<AdminDialog title="Add / Edit Plant" closeHref={href()}>
 		{#key editId}
@@ -236,6 +253,97 @@
 {/if}
 
 <style>
+	/* Filter bar: a grid of search | pager over toggles + Go; one column on a phone. */
+	.plant-bar {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			'search pager'
+			'toggles toggles';
+		align-items: center;
+		gap: 0.45rem 1.25rem;
+		padding: 0.45rem 0.5rem;
+
+		form {
+			display: contents;
+		}
+
+		.group {
+			display: flex;
+			align-items: center;
+			min-width: 0;
+		}
+
+		.search {
+			grid-area: search;
+			gap: 0.35rem;
+			max-width: 24rem;
+
+			input[type='search'] {
+				flex: 1 1 8rem;
+				min-width: 0;
+			}
+
+			input[name='flag'] {
+				flex: 0 0 auto;
+			}
+		}
+
+		.toggles {
+			grid-area: toggles;
+			flex-wrap: wrap;
+			gap: 0.3rem 1rem;
+
+			label {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.3rem;
+			}
+
+			input {
+				margin: 0;
+			}
+		}
+
+		.actions {
+			display: inline-flex;
+			gap: 0.35rem;
+			white-space: nowrap;
+
+			span {
+				color: var(--text-disabled);
+			}
+		}
+
+		.pager {
+			grid-area: pager;
+			text-align: right;
+		}
+
+		@media screen and (max-width: 560px) {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: 'search' 'toggles' 'pager';
+
+			.search {
+				max-width: none;
+			}
+
+			.pager {
+				text-align: left;
+			}
+		}
+	}
+
+	.bottom-bar {
+		justify-content: flex-end;
+		margin: 0.25rem 0 0;
+		padding: 0.4rem 0.5rem;
+
+		@media screen and (max-width: 560px) {
+			justify-content: flex-start;
+		}
+	}
+
 	.plant {
 		position: relative;
 		display: flex;

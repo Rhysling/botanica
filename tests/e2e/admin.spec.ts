@@ -182,7 +182,7 @@ test('the Deleted filter lists deleted plants, which can be undeleted there', as
 	await expect(rowOf()).toHaveCount(0);
 
 	await page.goto(`/admin/plants?${q}&deleted=1`);
-	await expect(page.getByLabel('Deleted:')).toBeChecked();
+	await expect(page.getByLabel('Deleted', { exact: true })).toBeChecked();
 	await expect(rowOf().getByText('Deleted', { exact: true })).toBeVisible();
 	await expect(rowOf().getByRole('link', { name: 'Edit Plant' })).toHaveCount(0);
 	await rowOf().getByRole('button', { name: 'Undelete Plant' }).click();
@@ -192,6 +192,16 @@ test('the Deleted filter lists deleted plants, which can be undeleted there', as
 	// Back in the normal list, unlisted. Clear the remembered filter for later tests.
 	await page.goto(`/admin/plants?${q}`);
 	await expect(rowOf().getByRole('button', { name: 'List', exact: true })).toBeVisible();
+	await page.goto('/admin/plants?clear=1');
+});
+
+test('plant list has a second pager at the bottom that matches the top one', async () => {
+	await page.goto('/admin/plants?clear=1');
+	const bottom = page.getByRole('navigation', { name: 'Pages, bottom of list' });
+	await bottom.getByRole('link', { name: 'Next page' }).click();
+	await expect(page).toHaveURL(/page=2/);
+	await expect(page.getByRole('navigation', { name: 'Pages', exact: true }).getByLabel('Page')).toHaveValue('2');
+	await expect(bottom.getByLabel('Page')).toHaveValue('2');
 	await page.goto('/admin/plants?clear=1');
 });
 
